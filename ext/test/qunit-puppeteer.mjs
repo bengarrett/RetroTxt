@@ -10,7 +10,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
   // init puppeteer
   const extensionPath = path.resolve(__dirname, '../../ext');
   const browser = await puppeteer.launch({
-    headless: false,
+    headless: true,
     args: [
       `--disable-extensions-except=${extensionPath}`,
       `--load-extension=${extensionPath}`,
@@ -42,12 +42,12 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
   // expose a function to let the browser speak directly to the Node loggers
   await page.exposeFunction('onQUnitProgress', (data) => {
     const statusUpper = data.status.toUpperCase();
-    const statusColor =
-      data.status === 'passed'
-        ? chalk.green.bold(statusUpper)
-        : data.status === 'failed'
-          ? chalk.red.bold(statusUpper)
-          : chalk.yellow.bold(statusUpper);
+    let statusColor = chalk.yellow.bold(statusUpper);
+    if (data.status === 'passed') {
+      statusColor = chalk.green.bold(statusUpper);
+    } else if (data.status === 'failed') {
+      statusColor = chalk.red.bold(statusUpper);
+    }
     console.log(
       ` Test "${data.title}" inside "${data.module}" -> ${statusColor}`
     );

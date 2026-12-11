@@ -19,13 +19,17 @@ QUnit.module('error handling', {
 QUnit.test('DOM class : missing body element', (assert) => {
   const originalBody = document.body;
   try {
-    document.body = null;
-    const dom = new DOM();
-    assert.ok(dom, 'DOM should be created even without body');
-  } catch {
-    assert.ok(true, 'Should handle missing body gracefully');
+    originalBody.remove();
+    assert.strictEqual(document.body, null, 'document.body should be null');
+    assert.throws(
+      () => new DOM(),
+      TypeError,
+      'DOM constructor should throw TypeError when document.body is missing'
+    );
   } finally {
-    document.body = originalBody; // restore original body
+    if (!document.body && originalBody) {
+      document.documentElement.appendChild(originalBody);
+    }
   }
 });
 
@@ -53,23 +57,23 @@ QUnit.test('DOM class : missing elements', (assert) => {
   }
 });
 
-QUnit.test('Tab class : network error handling', (assert) => {
-  const done = assert.async();
+QUnit.test('Tab class : network error handling', async (assert) => {
   const originalFetch = window.fetch;
+  let fetchCalled = false;
+  window.fetch = () => {
+    fetchCalled = true;
+    return Promise.reject(new Error('Network error'));
+  };
   try {
-    // Mock fetch to fail
-    window.fetch = () => Promise.reject(new Error('Network error'));
-    const tab = new Tab(1, 'https://nonexistent.example.com');
-    // This should handle network errors gracefully
-    tab._compatibleURL().catch(() => {
-      assert.ok(true, 'Should handle network errors gracefully');
-      done();
-    });
-  } catch {
-    assert.ok(true, 'Should handle network errors');
-    done();
+    const tab = new Tab(1, 'https://retrotxt.invalid/test.txt');
+    await assert.rejects(
+      tab._compatibleURL(),
+      /Network error/,
+      '_compatibleURL() should reject with the network error'
+    );
+    assert.true(fetchCalled, 'fetch() should be called by _compatibleURL()');
   } finally {
-    window.fetch = originalFetch; // restore original fetch
+    Reflect.set(window, 'fetch', originalFetch);
   }
 });
 

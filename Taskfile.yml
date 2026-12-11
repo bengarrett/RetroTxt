@@ -138,13 +138,6 @@ tasks:
       - cmd: echo 'Running expanded performance benchmarks...'
       - cmd: node test/autogen-lint_benchmark-perf.mjs
 
-  lintc:
-    desc: Generate code coverage summary report.
-    dir: ext
-    cmds:
-      - cmd: echo 'Generating code coverage summary...'
-      - cmd: node test/autogen-lint_coverage.mjs
-
   lintm:
     desc: Track and compare metrics over time.
     dir: ext
@@ -198,6 +191,11 @@ tasks:
     desc: Run QUnit tests in Chrome using Puppeteer.
     cmds:
       - cmd: node ext/test/qunit-puppeteer.mjs
+
+  testc:
+    desc: Run QUnit tests with real V8 JavaScript code coverage.
+    cmds:
+      - cmd: node ext/test/qunit-coverage.mjs
 
   testm:
     desc: Open QUnit tests in Chrome for manual inspection.

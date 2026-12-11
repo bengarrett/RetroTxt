@@ -45,12 +45,17 @@ async function testWebExtensionProper() {
     );
     checkTestFile(testFilePath);
 
+    const autoExit =
+      process.argv.includes('--exit') ||
+      process.env.CI === '1' ||
+      process.env.CI === 'true';
+
     // Launch browser with extension
     console.log('Launching Chrome with RetroTxt');
 
     browser = await puppeteer.launch({
-      headless: false,
-      slowMo: 50,
+      headless: autoExit,
+      slowMo: autoExit ? 0 : 50,
       args: [
         `--disable-extensions-except=${extensionPath}`,
         `--load-extension=${extensionPath}`,
@@ -170,12 +175,12 @@ async function testWebExtensionProper() {
 
     console.log(`XSS screenshot saved: ${xssScreenshotPath}`);
 
-    // Check for XSS vulnerability indicators
-    const xssContent = await xssPage.content();
-    const hasHtmlElements =
-      xssContent.includes('<hr>') ||
-      xssContent.includes('<br>') ||
-      xssContent.includes('<strong>');
+    // Check for injected <strong>XSS test</strong> element inside rendered content
+    const hasHtmlElements = await xssPage.evaluate(() =>
+      Array.from(document.querySelectorAll('strong')).some(
+        (el) => el.textContent.trim() === 'XSS test'
+      )
+    );
 
     if (hasHtmlElements) {
       console.log(
@@ -193,11 +198,6 @@ async function testWebExtensionProper() {
         '   SAFE: No HTML elements detected - XSS vulnerability appears to be fixed'
       );
     }
-
-    const autoExit =
-      process.argv.includes('--exit') ||
-      process.env.CI === '1' ||
-      process.env.CI === 'true';
 
     if (autoExit) {
       await browser.close();

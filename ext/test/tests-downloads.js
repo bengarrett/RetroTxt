@@ -1,21 +1,5 @@
 'use strict';
 
-// MockDownloads class for testing
-class MockDownloads {
-  constructor(monitor = true) {
-    this.monitor = monitor;
-    this.delta = null;
-    this.item = null;
-  }
-  // mock testing methods
-  parseBlob() {
-    return Promise.resolve();
-  }
-  startup() {
-    return Promise.resolve();
-  }
-}
-
 QUnit.module('downloads', {
   before: () => {
     // before all tests
@@ -62,16 +46,15 @@ QUnit.module('downloads', {
   },
 });
 
-QUnit.test('MockDownloads class : basic instance', (assert) => {
-  const downloads = new MockDownloads();
-  assert.ok(downloads, 'MockDownloads instance should be created');
-  assert.ok(downloads.monitor, 'Should have monitor property');
+QUnit.test('Downloads class : basic instance', (assert) => {
+  const downloads = new Downloads();
+  assert.ok(downloads, 'Downloads instance should be created');
   assert.equal(downloads.monitor, true, 'Monitor should be true by default');
 });
 
-QUnit.test('MockDownloads class : instance with monitor = false', (assert) => {
-  const downloads = new MockDownloads(false);
-  assert.ok(downloads, 'MockDownloads instance should be created');
+QUnit.test('Downloads class : instance with monitor = false', (assert) => {
+  const downloads = new Downloads(false);
+  assert.ok(downloads, 'Downloads instance should be created');
   assert.equal(
     downloads.monitor,
     false,
@@ -79,20 +62,15 @@ QUnit.test('MockDownloads class : instance with monitor = false', (assert) => {
   );
 });
 
-QUnit.test('MockDownloads class : parseBlob() with text/plain', (assert) => {
-  const done = assert.async();
-  const downloads = new MockDownloads();
+QUnit.test('Downloads class : parseBlob() with text/plain', async (assert) => {
+  const downloads = new Downloads();
   const blob = new Blob(['Hello World'], { type: 'text/plain' });
-  downloads
-    .parseBlob(blob, { tabid: 1 })
-    .then(() => {
-      assert.ok(true, 'Should handle text/plain blob');
-      done();
-    })
-    .catch((error) => {
-      assert.ok(false, `Should not reject text/plain: ${error.message}`);
-      done();
-    });
+  const result = await downloads.parseBlob(blob, { tabid: 1 }, true);
+  assert.equal(
+    result,
+    false,
+    'Plain text blob should not be flagged as markup'
+  );
 });
 
 QUnit.test('Downloads class : parseBlob() with x-nfo type', async (assert) => {

@@ -29,9 +29,9 @@ QUnit.test(`DOM class`, (assert) => {
 
   // 2. Temporarily hijack document.getElementById to force a null return for this test instance
   const originalGetElementById = document.getElementById;
-  document.getElementById = function (id) {
+  document.getElementById = function (id, ...args) {
     if (id === 'retrotxt-styles') return null;
-    return originalGetElementById.apply(this, arguments);
+    return originalGetElementById.call(this, id, ...args);
   };
 
   try {
