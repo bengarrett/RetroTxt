@@ -473,3 +473,37 @@ QUnit.test('confirm validation', function (assert) {
   assert.strictEqual(this.storageSpy.key, 'download101-localpath');
   assert.strictEqual(this.storageSpy.value, 'archive.txt');
 });
+
+QUnit.test('startup(false) removes registered download listeners', async (assert) => {
+  const hadDownloads = 'downloads' in chrome;
+  const originalDownloads = chrome.downloads;
+  const createdListeners = new Set();
+  const changedListeners = new Set();
+
+  chrome.downloads = {
+    onCreated: {
+      addListener: (fn) => createdListeners.add(fn),
+      removeListener: (fn) => createdListeners.delete(fn),
+    },
+    onChanged: {
+      addListener: (fn) => changedListeners.add(fn),
+      removeListener: (fn) => changedListeners.delete(fn),
+    },
+  };
+
+  try {
+    await new Downloads(true).startup();
+    assert.strictEqual(createdListeners.size, 1, 'onCreated listener should be added');
+    assert.strictEqual(changedListeners.size, 1, 'onChanged listener should be added');
+
+    await new Downloads(false).startup();
+    assert.strictEqual(createdListeners.size, 0, 'onCreated listener should be removed');
+    assert.strictEqual(changedListeners.size, 0, 'onChanged listener should be removed');
+  } finally {
+    if (hadDownloads) {
+      Reflect.set(chrome, 'downloads', originalDownloads);
+    } else {
+      delete chrome.downloads;
+    }
+  }
+});

@@ -32,18 +32,6 @@ class Extension {
         });
       case `update`:
         return chrome.storage.local.get(checks, (results) => {
-          results: for (const result of Object.keys(results)) {
-            if (result === `settingsNewUpdateNotice`) continue results;
-            // if any of the redundant checks are set to true, then show the
-            // option page
-            if (results[result] === true) {
-              chrome.storage.local.set({ [`optionTab`]: `0` });
-              chrome.tabs.create({
-                url: chrome.runtime.getURL(`html/options.html`),
-              });
-              return store.clean();
-            }
-          }
           if (results.settingsNewUpdateNotice === false) return;
           chrome.tabs.create({
             url: chrome.runtime.getURL(`html/options.html#update`),
@@ -99,6 +87,7 @@ class Extension {
         files: [`scripts/helpers.js`],
       },
       () => {
+        if (lastErrorCallback()) return;
         function spin() {
           window.BusySpinner();
         }

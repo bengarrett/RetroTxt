@@ -85,7 +85,7 @@ class LocalStore {
               "text-decoration:line-through",
               "text-decoration:none",
             )
-          if (typeof newValue === `object`) {
+          if (newValue !== null && typeof newValue === `object`) {
             console.log(
               `Storage.%s change 🡲 %s %c${oldValue}%c `,
               areaName,
@@ -161,7 +161,7 @@ function OpenOptions(page = ``) {
         if (info.installType !== `development`) return
         return chrome.runtime.reload()
       })
-      return chrome.runtime.reload()
+      return
     case `tests`:
     case `unit`:
     case `unittests`:

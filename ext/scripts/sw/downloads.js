@@ -11,6 +11,9 @@ chrome.runtime.onInstalled.addListener(() => {
   ConsoleLoad(`downloads.js`);
 });
 
+let downloadsOnCreatedListener = null;
+let downloadsOnChangedListener = null;
+
 /**
  * Apply RetroTxt to any downloaded text files.
  * @class Downloads
@@ -29,7 +32,6 @@ class Downloads {
    * Monitor file downloads.
    */
   async startup() {
-    if (WebBrowser() === Os.firefox) return;
     // exit when chrome.downloads is inaccessible due Extensions configurations
     if (`downloads` in chrome === false)
       return CheckError(
@@ -47,11 +49,23 @@ class Downloads {
       test = security.test();
     switch (this.monitor) {
       case false:
-        chrome.downloads.onCreated.removeListener(this._create);
-        chrome.downloads.onChanged.removeListener(this._update);
+        if (downloadsOnCreatedListener) {
+          chrome.downloads.onCreated.removeListener(downloadsOnCreatedListener);
+          downloadsOnCreatedListener = null;
+        }
+        if (downloadsOnChangedListener) {
+          chrome.downloads.onChanged.removeListener(downloadsOnChangedListener);
+          downloadsOnChangedListener = null;
+        }
         return;
       case true:
-        chrome.downloads.onCreated.addListener((item) => {
+        if (downloadsOnCreatedListener) {
+          chrome.downloads.onCreated.removeListener(downloadsOnCreatedListener);
+        }
+        if (downloadsOnChangedListener) {
+          chrome.downloads.onChanged.removeListener(downloadsOnChangedListener);
+        }
+        downloadsOnCreatedListener = (item) => {
           if (CheckLastError(`on created downloads`)) return;
           downloads.item = item;
           // security check blocks `downloads.create()`
@@ -65,8 +79,8 @@ class Downloads {
             }
             downloads._create();
           });
-        });
-        chrome.downloads.onChanged.addListener((delta) => {
+        };
+        downloadsOnChangedListener = (delta) => {
           if (CheckLastError(`on changed downloads`)) return;
           downloads.delta = delta;
           // a fix for the endless loop issue, where Chrome incorrectly
@@ -119,7 +133,9 @@ class Downloads {
           ) {
             downloads._update();
           }
-        });
+        };
+        chrome.downloads.onCreated.addListener(downloadsOnCreatedListener);
+        chrome.downloads.onChanged.addListener(downloadsOnChangedListener);
         return;
     }
   }
@@ -283,6 +299,7 @@ class Downloads {
     chrome.storage.local.get(itemName, (item) => {
       if (item === null) return;
       const filepath = item[itemName];
+      if (!filepath) return;
       // handle errors, including cancelled downloads
       if (
         Object.hasOwn(this.delta, `error`) &&
@@ -317,7 +334,7 @@ class Downloads {
   }
 }
 
-/*global CheckError, CheckLastError, Configuration, Console, ConsoleLoad, Developer, Extension, Os, Security, WebBrowser */
+/*global CheckError, CheckLastError, Configuration, Console, ConsoleLoad, Developer, Extension, Security */
 
 if (typeof window !== 'undefined') {
   window.Downloads = Downloads;

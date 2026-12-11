@@ -163,7 +163,6 @@ class Tab {
       case `file`:
         if (this._ignoreDir()) return;
         if (this._ignoreURL(uri.ignore)) return;
-        if (this._ignoreEdgecase()) return;
         console.info(`Loading local file ${this.url}.`);
         new Extension().invokeOnTab(tab.tabid, `unknown`);
         return;
@@ -236,7 +235,7 @@ class Tab {
           const updateCounts = result[key].update;
           const maximum = 2;
           if (updateCounts > maximum) return RemoveSession(this.id);
-          result.update = updateCounts + 1;
+          result[key].update = updateCounts + 1;
           chrome.storage.local.set({ [key]: result[key] });
         });
         // browser specific cases
@@ -336,26 +335,6 @@ class Tab {
     }
     return false;
   }
-  _ignoreEdgecase() {
-    if (WebBrowser() === Os.firefox) {
-      // look for filenames with extensions
-      const path = this.url.split(`/`).slice(-1);
-      // otherwise assume it's a directory
-      if (path.toString().indexOf(`.`) < 0) {
-        chrome.storage.local.get(Developer, (store) => {
-          // compare the filename extension to the ignore list
-          if (Developer in store)
-            console.log(
-              `Directory detected so ignoring tab #%s.\n%s`,
-              this.id,
-              this.url
-            );
-        });
-        return true;
-      }
-      return false;
-    }
-  }
   /**
    * API permission access has been denied by the browser.
    * @param [result={}] Permission test object that was denied
@@ -383,8 +362,8 @@ class Tab {
   }
 }
 
-/* global Console Developer ConsoleLoad Configuration Security Extension Downloads Os
-RemoveSession SessionKey WebBrowser */
+/* global Console Developer ConsoleLoad Configuration Security Extension Downloads
+RemoveSession SessionKey */
 
 // Expose classes to global scope for testing
 if (typeof window !== 'undefined') {

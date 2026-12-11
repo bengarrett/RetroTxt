@@ -33,18 +33,19 @@ class Menu {
   startup() {
     // each separator requires a unique id
     const id1 = 1;
-    // remove any existing menus to avoid undetected callback errors
-    chrome.contextMenus.removeAll();
-    // add items in order of display
-    this._itemVersion();
-    this._itemFonts();
-    this._itemDisplay();
-    this._itemSettings();
-    this._itemSeparator(id1);
-    this._itemDocumentation();
-    this._itemCredits();
-    this._itemSamples();
-    this._itemUseful();
+    // remove any existing menus before creating new ones to avoid duplicate ID errors
+    chrome.contextMenus.removeAll(() => {
+      // add items in order of display
+      this._itemVersion();
+      this._itemFonts();
+      this._itemDisplay();
+      this._itemSettings();
+      this._itemSeparator(id1);
+      this._itemDocumentation();
+      this._itemCredits();
+      this._itemSamples();
+      this._itemUseful();
+    });
   }
   /**
    * Handles the results after a menu item is clicked.

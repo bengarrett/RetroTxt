@@ -1,6 +1,6 @@
 /*global BrowserEncodings Characters CheckArguments CheckRange Configuration C0Controls CreateLink Cs
 FindControlSequences FontFamily Guess HardwarePalette HumaniseFS OptionsReset PCBoardText PlainText WildcatText Capitalize
-ParseToChildren StringToBool Titleize*/
+ParseToChildren StringToBool Titleize ToggleScanlines*/
 'use strict';
 QUnit.module(`helper`, {
   before: () => {
@@ -450,4 +450,21 @@ QUnit.test(`Titleize() function`, (assert) => {
     `Welcome To The IBM PC8086`,
     `Should be Welcome to the IBM PC8086`
   );
+});
+
+QUnit.test(`ToggleScanlines() function`, async (assert) => {
+  const originalGet = chrome.storage.local.get;
+  chrome.storage.local.get = (keys, callback) => {
+    callback({ colorsTextPairs: `theme-windows` });
+  };
+  try {
+    const div = document.createElement(`div`);
+    await ToggleScanlines(true, div);
+    assert.true(
+      div.classList.contains(`scanlines-light`),
+      `Should apply scanlines-light from chrome.storage.local when colorClass is omitted`
+    );
+  } finally {
+    Reflect.set(chrome.storage.local, `get`, originalGet);
+  }
 });

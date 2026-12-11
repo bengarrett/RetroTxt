@@ -5,18 +5,18 @@
 # to view this documentation locally requires the mkdocs tool
 # https://www.mkdocs.org/getting-started/#installation
 #
-# mkdocs requires Python3 and pip
+# mkdocs requires Python3 and pipx
 #
-# pip install mkdocs
-# pip install mkdocs-material
+# pipx install mkdocs
+# pipx inject mkdocs mkdocs-material
 #
-# pip install --upgrade mkdocs-material
+# pipx upgrade mkdocs
 #
 # mkdocs serve
 # mkdocs build
 
 site_name: RetroTxt
-copyright: RetroTxt &copy; 2022-24 Ben Garrett
+copyright: RetroTxt &copy; 2022-27 Ben Garrett
 repo_url: https://github.com/bengarrett/RetroTxt
 
 theme:

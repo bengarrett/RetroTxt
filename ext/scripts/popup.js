@@ -28,7 +28,9 @@ function LinkDetails() {
 async function LinkTos() {
   // list website domains
   chrome.storage.local.get(`settingsWebsiteDomains`, (store) => {
-    const domains = store.settingsWebsiteDomains
+    const domains = Array.isArray(store.settingsWebsiteDomains)
+      ? [...store.settingsWebsiteDomains]
+      : []
     domains.push(`retrotxt.com`)
     domains.sort()
     const websitesElement = document.getElementById(`websites`)

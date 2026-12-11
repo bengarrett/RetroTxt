@@ -102,7 +102,8 @@ async function ToggleScanlines(toggle = true, dom = {}, colorClass = ``) {
   if (toggle === false)
     return dom.classList.remove(`scanlines-light`, `scanlines-dark`);
   // apply colors provided by the `colorClass` parameter
-  if (typeof colorClass === `string`) return applyNewClass(colorClass);
+  if (typeof colorClass === `string` && colorClass !== ``)
+    return applyNewClass(colorClass);
   // apply colors from local storage
   chrome.storage.local.get([`colorsTextPairs`], (result) => {
     if (typeof result.colorsTextPairs === `undefined`)

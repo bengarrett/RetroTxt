@@ -26,8 +26,8 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 // Create a new session local storage object for the browser tab.
 // eslint-disable-next-line no-unused-vars
 function SessionNew(tabID = 0, data) {
-  if (data === null || !(`type` in data))
-    CheckError(`required data for sessionNew(${tabID}) is empty`)
+  if (!data || !(`type` in data))
+    return CheckError(`required data for sessionNew(${tabID}) is empty`)
   const key = `${SessionKey}${tabID}`
   const store = {
     textfile: true,
@@ -63,7 +63,7 @@ function RemoveSession(tabID = 0) {
 // Remove all the local storage session objects.
 function removeSessions() {
   chrome.storage.local.get(null, (items) => {
-    if (chrome.runtime.lastError) CheckLastError(`removeSessions`)
+    if (chrome.runtime.lastError) return CheckLastError(`removeSessions`)
     const keys = Object.keys(items)
     for (const key of keys) {
       if (key.startsWith(`${SessionKey}`)) {

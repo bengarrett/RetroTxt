@@ -1,4 +1,4 @@
-/* global askForSettings, Downloads, Engine, Extension, monitorDownloads, Omnibox, Security, Tab, tabInvoke, Tabs, unexpected, WebBrowser */
+/* global askForSettings, Downloads, Engine, Extension, Menu, monitorDownloads, Omnibox, Security, Tab, tabInvoke, Tabs, unexpected, WebBrowser */
 'use strict';
 
 try {
@@ -239,4 +239,40 @@ QUnit.test(`Message handlers`, (assert) => {
 
   unexpected(false, { unknown: true });
   assert.ok(true, `unexpected() should handle unknown messages without throwing`);
+});
+
+QUnit.test(`Menu() class : startup waits for removeAll`, async (assert) => {
+  const originalRemoveAll = chrome.contextMenus.removeAll;
+  const originalCreate = chrome.contextMenus.create;
+  const events = [];
+
+  chrome.contextMenus.removeAll = (callback) => {
+    events.push(`removeAll:start`);
+    setTimeout(() => {
+      events.push(`removeAll:done`);
+      if (typeof callback === `function`) callback();
+    }, 10);
+  };
+  chrome.contextMenus.create = (props) => {
+    events.push(`create:${props.id}`);
+  };
+
+  try {
+    const menu = new Menu();
+    menu.startup();
+    await new Promise((r) => setTimeout(r, 30));
+    assert.strictEqual(
+      events[0],
+      `removeAll:start`,
+      `removeAll should be called first`
+    );
+    assert.strictEqual(
+      events[1],
+      `removeAll:done`,
+      `removeAll should finish before creating new menu items`
+    );
+  } finally {
+    chrome.contextMenus.removeAll = originalRemoveAll;
+    chrome.contextMenus.create = originalCreate;
+  }
 });
