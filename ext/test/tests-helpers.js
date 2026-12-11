@@ -17,9 +17,6 @@ QUnit.module(`helper`, {
   },
 });
 
-const parser = new DOMParser();
-const extensionId = null;
-
 QUnit.test(`CheckArguments() functions`, (assert) => {
   let error = CheckArguments(`test boolean`, `boolean`, `null`);
   assert.equal(
@@ -352,21 +349,16 @@ QUnit.test(`HardwarePalette() class`, (assert) => {
 });
 
 QUnit.test(`CreateLink() function`, (assert) => {
-  function css(then, expected) {
-    assert.equal(CreateLink(`test.css`, then), expected);
-  }
-  let linkElement = `<link id="dummyId" href="chrome-extension://${
-      extensionId
-    }/test.css" type="text/css" rel="stylesheet"></link>`,
-    doc = parser.parseFromString(linkElement, `text/html`), // parse the tag into a HTML document
-    link = doc.getElementsByTagName(`link`)[0].toString(); // get the tag object from document and convert it to a string for testing
-  css(`dummyId`, link, `TODO`);
-  linkElement = `<link href="chrome-extension://${
-    extensionId
-  }/test.css" type="text/css" rel="stylesheet"></link>`;
-  doc = parser.parseFromString(linkElement, `text/html`);
-  link = doc.getElementsByTagName(`link`)[0].toString();
-  css(undefined, link);
+  const withId = CreateLink(`test.css`, `dummyId`);
+  assert.strictEqual(withId.tagName, `LINK`, `Should create a <link> element`);
+  assert.strictEqual(withId.id, `dummyId`, `Should set id attribute`);
+  assert.strictEqual(withId.rel, `stylesheet`, `Should set rel="stylesheet"`);
+  assert.ok(withId.href.endsWith(`/test.css`), `Should point to test.css`);
+
+  const withoutId = CreateLink(`test.css`);
+  assert.strictEqual(withoutId.tagName, `LINK`, `Should create a <link> element`);
+  assert.strictEqual(withoutId.id, ``, `Should omit id when not provided`);
+  assert.ok(withoutId.href.endsWith(`/test.css`), `Should point to test.css`);
 });
 
 QUnit.test(`FindControlSequences() function`, (assert) => {
@@ -446,12 +438,6 @@ QUnit.test(`Titleize() function`, (assert) => {
   assert.equal(word, `Hello World`, `Should be Hello world`);
   word = Titleize(`the_quick_brown_fox`);
   assert.equal(word, `The Quick Brown Fox`, `Should be The quick brown fox`);
-  word = Titleize(`welcome to the ibm pc`);
-  assert.equal(
-    word,
-    `Welcome To The IBM PC`,
-    `Should be Welcome to the IBM PC`
-  );
   word = Titleize(`welcome to the ibm pc`);
   assert.equal(
     word,

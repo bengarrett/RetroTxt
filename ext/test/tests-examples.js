@@ -16,33 +16,20 @@ QUnit.module('examples', {
   },
 });
 
-QUnit.test('Downloads class : DIZ information file', (assert) => {
-  const done = assert.async();
-  fetch('/test/example_files/downloads/diz_file.diz')
-    .then((response) => response.text())
-    .then((content) => {
-      const downloads = new Downloads();
-      const blob = new Blob([content], { type: 'text/plain' });
-      assert.ok(
-        content.includes('FILE_ID.DIZ'),
-        'Should contain DIZ identifier'
-      );
-      assert.ok(
-        content.includes(
-          '╔════════════════════════════════════════════════════════════════╗'
-        ),
-        'Should contain ASCII art'
-      );
-      return downloads.parseBlob(blob, { tabid: 1 });
-    })
-    .then(() => {
-      assert.ok(true, 'Should handle DIZ file');
-      done();
-    })
-    .catch((error) => {
-      assert.ok(false, `Should handle DIZ file: ${error.message}`);
-      done();
-    });
+QUnit.test('Downloads class : DIZ information file', async (assert) => {
+  const response = await fetch('/test/example_files/downloads/diz_file.diz');
+  const content = await response.text();
+  const downloads = new Downloads();
+  const blob = new Blob([content], { type: 'text/plain' });
+  assert.ok(content.includes('FILE_ID.DIZ'), 'Should contain DIZ identifier');
+  assert.ok(
+    content.includes(
+      '╔════════════════════════════════════════════════════════════════╗'
+    ),
+    'Should contain ASCII art'
+  );
+  const result = await downloads.parseBlob(blob, { tabid: 1 }, true);
+  assert.equal(result, false, 'DIZ file should not be flagged as markup');
 });
 
 QUnit.test('Downloads class : ASCII art file', async (assert) => {
@@ -70,56 +57,34 @@ QUnit.test('Downloads class : ASCII art file', async (assert) => {
   }
 });
 
-QUnit.test('Downloads class : empty file', (assert) => {
-  const done = assert.async();
-  fetch('/test/example_files/downloads/empty_file.txt')
-    .then((response) => response.text())
-    .then((content) => {
-      const downloads = new Downloads();
-      const blob = new Blob([content], { type: 'text/plain' });
-      assert.equal(content.length, 0, 'Should be empty');
-      return downloads.parseBlob(blob, { tabid: 1 });
-    })
-    .then(() => {
-      assert.ok(true, 'Should handle empty file');
-      done();
-    })
-    .catch((error) => {
-      assert.ok(false, `Should handle empty file: ${error.message}`);
-      done();
-    });
+QUnit.test('Downloads class : empty file', async (assert) => {
+  const response = await fetch('/test/example_files/downloads/empty_file.txt');
+  const content = await response.text();
+  const downloads = new Downloads();
+  const blob = new Blob([content], { type: 'text/plain' });
+  assert.equal(content.length, 0, 'Should be empty');
+  const result = await downloads.parseBlob(blob, { tabid: 1 }, true);
+  assert.equal(result, false, 'Empty file should not be flagged as markup');
 });
 
-QUnit.test('Downloads class : very large file', (assert) => {
-  const done = assert.async();
+QUnit.test('Downloads class : very large file', async (assert) => {
   const startTime = performance.now();
-  fetch('/test/example_files/downloads/very_large_file.txt')
-    .then((response) => response.text())
-    .then((content) => {
-      const downloads = new Downloads();
-      const blob = new Blob([content], { type: 'text/plain' });
-      assert.ok(
-        content.length > 100000,
-        'Should be a very large file (>100KB)'
-      );
-      assert.ok(content.includes('Line 1:'), 'Should contain first line');
-      assert.ok(content.includes('Line 10000:'), 'Should contain last line');
-      return downloads.parseBlob(blob, { tabid: 1 });
-    })
-    .then(() => {
-      const endTime = performance.now();
-      const duration = endTime - startTime;
-      assert.ok(
-        duration < 2000,
-        `Should handle very large file in reasonable time: ${duration}ms`
-      );
-      assert.ok(true, 'Should handle very large file');
-      done();
-    })
-    .catch((error) => {
-      assert.ok(false, `Should handle very large file: ${error.message}`);
-      done();
-    });
+  const response = await fetch(
+    '/test/example_files/downloads/very_large_file.txt'
+  );
+  const content = await response.text();
+  const downloads = new Downloads();
+  const blob = new Blob([content], { type: 'text/plain' });
+  assert.ok(content.length > 100000, 'Should be a very large file (>100KB)');
+  assert.ok(content.includes('Line 1:'), 'Should contain first line');
+  assert.ok(content.includes('Line 10000:'), 'Should contain last line');
+  const result = await downloads.parseBlob(blob, { tabid: 1 }, true);
+  assert.equal(result, false, 'Very large file should not be flagged as markup');
+  const duration = performance.now() - startTime;
+  assert.ok(
+    duration < 2000,
+    `Should handle very large file in reasonable time: ${duration.toFixed(1)}ms`
+  );
 });
 
 QUnit.test('Downloads class : analyze many types', async (assert) => {
@@ -236,75 +201,37 @@ QUnit.test('Downloads class : content pattern detection', async (assert) => {
 
 QUnit.test(
   'Downloads class : performance with different file sizes',
-  (assert) => {
-    const done = assert.async();
+  async (assert) => {
     const sizeTests = [
-      { path: 'empty_file.txt', description: 'empty' },
-      { path: 'plain_text.txt', description: 'small' },
-      { path: 'large_file.txt', description: 'medium' },
-      { path: 'very_large_file.txt', description: 'large' },
+      { path: 'empty_file.txt', description: 'empty', limit: 100 },
+      { path: 'plain_text.txt', description: 'small', limit: 100 },
+      { path: 'large_file.txt', description: 'medium', limit: 500 },
+      { path: 'very_large_file.txt', description: 'large', limit: 2000 },
     ];
-    let completed = 0;
-    const performanceResults = [];
-    sizeTests.forEach((sizeTest) => {
+    for (const sizeTest of sizeTests) {
       const startTime = performance.now();
-      fetch(`/test/example_files/downloads/${sizeTest.path}`)
-        .then((response) => response.text())
-        .then((content) => {
-          const downloads = new Downloads();
-          const blob = new Blob([content], { type: 'text/plain' });
-
-          return downloads.parseBlob(blob, { tabid: 1 });
-        })
-        .then(() => {
-          const endTime = performance.now();
-          const duration = endTime - startTime;
-          performanceResults.push({
-            file: sizeTest.path,
-            size: sizeTest.description,
-            duration: duration,
-          });
-          completed++;
-          if (completed === sizeTests.length) {
-            // verify performance
-            performanceResults.forEach((result) => {
-              if (result.size === 'empty' || result.size === 'small') {
-                assert.ok(
-                  result.duration < 100,
-                  `${result.size} file should be fast: ${result.duration}ms`
-                );
-              } else if (result.size === 'medium') {
-                assert.ok(
-                  result.duration < 500,
-                  `${result.size} file should be reasonable: ${result.duration}ms`
-                );
-              } else if (result.size === 'large') {
-                assert.ok(
-                  result.duration < 2000,
-                  `${result.size} file should complete: ${result.duration}ms`
-                );
-              }
-            });
-            assert.ok(
-              true,
-              'Should handle different file sizes with reasonable performance'
-            );
-            done();
-          }
-        })
-        .catch((error) => {
-          assert.ok(
-            false,
-            `Performance test failed for ${sizeTest.description}: ${error.message}`
-          );
-          done();
-        });
-    });
+      const response = await fetch(
+        `/test/example_files/downloads/${sizeTest.path}`
+      );
+      const content = await response.text();
+      const downloads = new Downloads();
+      const blob = new Blob([content], { type: 'text/plain' });
+      const result = await downloads.parseBlob(blob, { tabid: 1 }, true);
+      const duration = performance.now() - startTime;
+      assert.equal(
+        result,
+        false,
+        `${sizeTest.path} should not be flagged as markup`
+      );
+      assert.ok(
+        duration < sizeTest.limit,
+        `${sizeTest.description} file should be fast: ${duration.toFixed(1)}ms`
+      );
+    }
   }
 );
 
-QUnit.test('Downloads class : batch processing performance', (assert) => {
-  const done = assert.async();
+QUnit.test('Downloads class : batch processing performance', async (assert) => {
   const batchFiles = [
     'plain_text.txt',
     'ansi_art.ans',
@@ -314,38 +241,24 @@ QUnit.test('Downloads class : batch processing performance', (assert) => {
     'unicode_test.txt',
   ];
   const startTime = performance.now();
-  let completed = 0;
-  batchFiles.forEach((file) => {
-    fetch(`/test/example_files/downloads/${file}`)
-      .then((response) => response.text())
-      .then((content) => {
-        const downloads = new Downloads();
-        const blob = new Blob([content], { type: 'text/plain' });
-        return downloads.parseBlob(blob, { tabid: 1 });
-      })
-      .then(() => {
-        completed++;
-        if (completed === batchFiles.length) {
-          const endTime = performance.now();
-          const duration = endTime - startTime;
-          const average = duration / batchFiles.length;
-          assert.ok(
-            duration < 3000,
-            `Batch processing should be efficient: ${duration}ms total`
-          );
-          assert.ok(
-            average < 500,
-            `Average processing time should be reasonable: ${average}ms per file`
-          );
-          assert.ok(true, 'Should handle batch processing efficiently');
-          done();
-        }
-      })
-      .catch((error) => {
-        assert.ok(false, `Batch processing failed: ${error.message}`);
-        done();
-      });
-  });
+  for (const file of batchFiles) {
+    const response = await fetch(`/test/example_files/downloads/${file}`);
+    const content = await response.text();
+    const downloads = new Downloads();
+    const blob = new Blob([content], { type: 'text/plain' });
+    const result = await downloads.parseBlob(blob, { tabid: 1 }, true);
+    assert.equal(result, false, `${file} should not be flagged as markup`);
+  }
+  const duration = performance.now() - startTime;
+  const average = duration / batchFiles.length;
+  assert.ok(
+    duration < 3000,
+    `Batch processing should be efficient: ${duration.toFixed(1)}ms total`
+  );
+  assert.ok(
+    average < 500,
+    `Average processing time should be reasonable: ${average.toFixed(1)}ms per file`
+  );
 });
 
 QUnit.test('Downloads class : mixed content types', async (assert) => {

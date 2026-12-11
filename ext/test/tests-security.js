@@ -100,7 +100,7 @@ QUnit.test('Security class : empty origin handling', (assert) => {
   assert.ok(Array.isArray(result), 'Should return array for empty origin');
 });
 
-QUnit.test('Security) class : undefined origin handling', (assert) => {
+QUnit.test('Security class : undefined origin handling', (assert) => {
   const security = new Security('http');
   assert.ok(
     security,
@@ -112,18 +112,12 @@ QUnit.test('Security) class : undefined origin handling', (assert) => {
 });
 
 QUnit.test('Security class : invalid type handling', (assert) => {
-  try {
-    const security = new Security('invalid-type', 'https://example.com');
-    assert.ok(security, 'Should handle invalid type gracefully');
-  } catch {
-    assert.ok(true, 'Should throw error for invalid type');
-  }
-});
-
-QUnit.test('Security class : permission validation', (assert) => {
-  const security = new Security('http', 'https://example.com');
-  assert.ok(security.permissions, 'Should have permissions');
-  assert.ok(security.origins, 'Should have origins');
+  const security = new Security('invalid-type', 'https://example.com');
+  assert.strictEqual(
+    security.permissions,
+    undefined,
+    'Invalid type should leave permissions undefined'
+  );
 });
 
 QUnit.test('Security class : chrome api integration', (assert) => {

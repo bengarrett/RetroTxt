@@ -299,21 +299,18 @@ QUnit.test(
   }
 );
 
-QUnit.test('Downloads class : startup and cleanup', (assert) => {
-  const done = assert.async();
-  const downloads = new Downloads();
-  downloads
-    .startup()
-    .then(() => {
-      assert.ok(true, 'Startup should complete');
-      assert.ok(downloads, 'Downloads instance should remain valid');
-      assert.ok(downloads.monitor, 'Monitor property should remain');
-      done();
-    })
-    .catch((error) => {
-      assert.ok(true, `Startup handled: ${error.message}`);
-      done();
-    });
+QUnit.test('Downloads class : startup and cleanup', async (assert) => {
+  const downloads = new Downloads(false);
+  await assert.rejects(
+    downloads.startup(),
+    /chrome\.downloads API is inaccessible/,
+    'startup() should reject when chrome.downloads API is inaccessible'
+  );
+  assert.strictEqual(
+    downloads.monitor,
+    false,
+    'Monitor property should remain false'
+  );
 });
 
 // Ensure a Configuration mock exists if it's not loaded globally in the test environment
@@ -335,6 +332,9 @@ QUnit.module('mock downloads create', {
     };
 
     // Dynamically intercept the chrome.storage.local mock to track calls
+    this.originalStorageSet = window.chrome.storage.local.set.bind(
+      window.chrome.storage.local
+    );
     window.chrome.storage.local.set = (obj, callback) => {
       this.storageSpy.called = true;
       const key = Object.keys(obj)[0];
@@ -350,6 +350,9 @@ QUnit.module('mock downloads create', {
       filename: 'archive.txt',
       ...overrides,
     });
+  },
+  afterEach: function () {
+    window.chrome.storage.local.set = this.originalStorageSet;
   },
 });
 

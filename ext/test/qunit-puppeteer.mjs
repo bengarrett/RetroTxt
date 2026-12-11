@@ -51,6 +51,11 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
     console.log(
       ` Test "${data.title}" inside "${data.module}" -> ${statusColor}`
     );
+    if (data.errors && data.errors.length > 0) {
+      for (const err of data.errors) {
+        console.log(chalk.red(`   -> ${err.message || err.actual}`));
+      }
+    }
   });
 
   let resolveDone;
@@ -73,6 +78,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
             title: testResult.name,
             module: testResult.suiteName || 'Default Module',
             status: testResult.status,
+            errors: (testResult.errors || []).map((e) => ({
+              message: e.message,
+              actual: String(e.actual),
+            })),
           });
         });
         qunitInstance.on('runEnd', (runResult) => {
