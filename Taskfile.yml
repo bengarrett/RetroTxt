@@ -11,92 +11,16 @@ silent: true
 
 vars:
   REQDOCS: 'task requires the installation of mkdocs: https://www.mkdocs.org/user-guide/installation'
+  REQPIPX: 'task requires the installation of pipx: https://pipx.pypa.io/stable/installation'
   REQPNPM: 'task requires the installation of pnpm: https://pnpm.io/installation'
   REQSHX: 'task requires the installation of shelljs/shx: https://github.com/shelljs/shx'
   REQWEXT: 'task requires the installation of Web-ext: https://github.com/mozilla/web-ext'
-  REQMAT: 'task requires the installation of Material for MkDocs: https://squidfunk.github.io/mkdocs-material'
 
 tasks:
   default:
     cmds:
       - task --list
 
-  # install and uninstall packages and libraries
-  inst-packages:
-    desc: Installs both the dependencies and dev-dependencies contained in the package.json.
-    aliases: [i]
-    preconditions:
-      - sh: pnpm -v
-        msg: '{{.REQPNPM}}'
-    cmds:
-      - cmd: pnpm install
-      - task: packages-copy
-
-  inst-docs:
-    desc: Install required Python packages for documentation (mkdocs, mkdocs-material).
-    aliases: [id]
-    cmds:
-      - cmd: pip install mkdocs mkdocs-material
-
-  inst-puppeteer:
-    desc: Download the required Chrome browser for Puppeteer.
-    aliases: [ip]
-    cmds:
-      - cmd: pnpm exec puppeteer browsers install chrome
-
-  rm-puppeteer:
-    desc: Remove the downloaded Chrome browser for Puppeteer.
-    aliases: [rp]
-    cmds:
-      - cmd: rm -rf ~/.cache/puppeteer
-
-  # linting commands
-  lint:
-    desc: Lint the JavaScript files in the `ext` directory.
-    aliases: [l]
-    ignore_error: true
-    cmds:
-      - cmd: echo 'Running ESLint on extension scripts...'
-      # node and dependencies
-      - cmd: pnpm exec eslint ext/scripts/sw/*.js --stats
-      - cmd: pnpm exec eslint ext/scripts/*.js --stats
-
-  lint-coverage:
-    desc: Generate code coverage summary report.
-    aliases: [lc]
-    cmds:
-      - cmd: echo 'Generating code coverage summary...'
-      - cmd: cd ext && node test/autogen-lint_coverage.mjs
-
-  lint-benchmark:
-    desc: Run performance benchmarks.
-    aliases: [lb]
-    cmds:
-      - cmd: echo 'Running performance benchmarks...'
-      - cmd: cd ext && node test/autogen-lint_benchmark.mjs 2>/dev/null # hide library errors
-
-  lint-benchmark-performance:
-    desc: Run expanded performance benchmarks.
-    aliases: [lbp]
-    cmds:
-      - cmd: echo 'Running expanded performance benchmarks...'
-      - cmd: cd ext && node test/autogen-lint_benchmark-perf.mjs
-
-  lint-benchmark-error:
-    desc: Run error handling benchmarks.
-    aliases: [lbe]
-    cmds:
-      - cmd: echo 'Running error handling benchmarks...'
-      - cmd: cd ext && node test/autogen-lint_benchmark-error.mjs 2>/dev/null
-
-  lint-metrics:
-    desc: Track and compare metrics over time.
-    aliases: [lm]
-    cmds:
-      - cmd: echo 'Tracking metrics...'
-      - cmd: cd ext && node test/autogen-lint_metric.mjs 2>/dev/null
-
-  # user commands that are displayed with `task --list`
   build:
     desc: Creates the submission package for Chrome.
     summary: |
@@ -104,10 +28,6 @@ tasks:
       and Microsoft Edge Add-ons.
 
       Packaged file will be located in /web-ext-artifacts
-    cmds:
-      - task: build-chrome
-
-  build-chrome:
     # edit web-ext-chrome.mjs to hide files and directories
     preconditions:
       - sh: pnpm -v
@@ -115,9 +35,8 @@ tasks:
       - sh: pnpm exec web-ext --version
         msg: '{{.REQWEXT}}'
     cmds:
-      - task: packages-copy
+      - task: pkg-copy
       - cmd: pnpm exec web-ext --config ext/.web-ext-chrome.mjs --source-dir ./ext build
-        ignore_error: true
 
   checks:
     desc: Check, run and print the versions of the task commands and dependencies.
@@ -125,29 +44,116 @@ tasks:
     cmds:
       # node and dependencies
       - cmd: echo '• Checking Node.js'
-      - cmd: pnpm exec shx echo -n "Node.js "
+      - cmd: printf "Node.js "
       - cmd: node --version
       - cmd: echo '• Checking pnpm and web-ext'
-      - cmd: pnpm exec shx echo -n "pnpm version "
+      - cmd: printf "pnpm version "
       - cmd: pnpm --version
       - cmd: pnpm exec shx --version
-      - cmd: pnpm exec shx echo -n "Web-ext v"
+      - cmd: printf "Web-ext v"
       - cmd: pnpm exec web-ext --version
       # python and dependencies
       - cmd: echo '• Checking Python and the dependencies'
-      - cmd: python --version
+      - cmd: python3 --version
       - cmd: mkdocs --version
-      - cmd: pip --version
-      - cmd: pip show mkdocs-material --quiet
+      - cmd: printf "pipx "
+      - cmd: pipx --version
       # system tools
       - cmd: echo '• Checking Git and Task'
       - cmd: git --version
+      - cmd: printf "Task v"
       - cmd: task --version
 
-  # packages for the web extension and builds
-  packages-copy:
+  docs-build:
+    desc: Build the current documentation in use on https://docs.retrotxt.com.
+    preconditions:
+      - sh: mkdocs -V
+        msg: '{{.REQDOCS}}'
+    cmds:
+      - cmd: mkdocs build
+
+  docs-serve:
+    desc: Run an internal server to view the documentation in `docs`.
+    preconditions:
+      - sh: mkdocs -V
+        msg: '{{.REQDOCS}}'
+    cmds:
+      - cmd: mkdocs serve
+        ignore_error: true # ignore Ctrl-C exit interrupts
+
+  instb:
+    desc: Installs both the dependencies and dev-dependencies contained in the package.json.
+    preconditions:
+      - sh: pnpm -v
+        msg: '{{.REQPNPM}}'
+    cmds:
+      - cmd: pnpm install
+      - task: pkg-copy
+
+  instd:
+    desc: Install required Python packages for documentation (mkdocs, mkdocs-material).
+    preconditions:
+      - sh: pipx --version
+        msg: '{{.REQPIPX}}'
+    cmds:
+      - cmd: pipx install mkdocs
+      - cmd: pipx inject mkdocs mkdocs-material
+
+  instp:
+    desc: Download the required Chrome browser for Puppeteer.
+    preconditions:
+      - sh: pnpm -v
+        msg: '{{.REQPNPM}}'
+    cmds:
+      - cmd: pnpm exec puppeteer browsers install chrome
+
+  lint:
+    desc: Lint the JavaScript and CSS files in the `ext` directory.
+    preconditions:
+      - sh: pnpm -v
+        msg: '{{.REQPNPM}}'
+    cmds:
+      - cmd: echo 'Running ESLint on extension scripts, CSS, and tests...'
+      # node and dependencies
+      - cmd: pnpm exec eslint ext/scripts ext/css ext/test --stats
+
+  lintb:
+    desc: Run performance benchmarks.
+    dir: ext
+    cmds:
+      - cmd: echo 'Running performance benchmarks...'
+      - cmd: node test/autogen-lint_benchmark.mjs 2>/dev/null # hide library errors
+
+  lintbe:
+    desc: Run error handling benchmarks.
+    dir: ext
+    cmds:
+      - cmd: echo 'Running error handling benchmarks...'
+      - cmd: node test/autogen-lint_benchmark-error.mjs 2>/dev/null
+
+  lintbp:
+    desc: Run expanded performance benchmarks.
+    dir: ext
+    cmds:
+      - cmd: echo 'Running expanded performance benchmarks...'
+      - cmd: node test/autogen-lint_benchmark-perf.mjs
+
+  lintc:
+    desc: Generate code coverage summary report.
+    dir: ext
+    cmds:
+      - cmd: echo 'Generating code coverage summary...'
+      - cmd: node test/autogen-lint_coverage.mjs
+
+  lintm:
+    desc: Track and compare metrics over time.
+    dir: ext
+    cmds:
+      - cmd: echo 'Tracking metrics...'
+      - cmd: node test/autogen-lint_metric.mjs 2>/dev/null
+
+  pkg-copy:
     desc: Copies the dependencies from `node_modules` over to the `ext` directory.
-    aliases: [pc]
     preconditions:
       - sh: pnpm -v
         msg: '{{.REQPNPM}}'
@@ -163,76 +169,45 @@ tasks:
       - cmd: pnpm exec shx cp -f "node_modules/linkify-element/dist/linkify-element.js" "ext/js/linkify-element.js"
       - cmd: pnpm exec shx cp -f "node_modules/dompurify/dist/purify.js" "ext/js/purify.js"
 
-  packages-latest:
+  pkg-new:
     desc: Interactively update to the latest dependencies and copy them to the `ext` directory.
-    aliases: [pl]
     preconditions:
       - sh: pnpm -v
         msg: '{{.REQPNPM}}'
-      - sh: pnpm exec shx --version
-        msg: '{{.REQSHX}}'
     cmds:
       - cmd: pnpm update --interactive --latest
-      - cmd: pnpm exec shx echo ""
-      - task: packages-copy
+      - cmd: echo ""
+      - task: pkg-copy
 
-  packages-update:
+  pkg-update:
     desc: Updates all dependencies to the latest version and copies them to the `ext` directory.
-    aliases: [pu]
     preconditions:
       - sh: pnpm -v
         msg: '{{.REQPNPM}}'
-      - sh: pnpm exec shx --version
-        msg: '{{.REQSHX}}'
     cmds:
       - cmd: pnpm update
-      - cmd: pnpm exec shx echo ""
-      - task: packages-copy
+      - cmd: echo ""
+      - task: pkg-copy
 
-  # unit tests
-  test:
-    desc: Run QUnit tests.
-    aliases: [t]
+  rmp:
+    desc: Remove the downloaded Chrome browser for Puppeteer.
     cmds:
-      - cmd: node ext/test/qunit-terminal.mjs
-  test-old:
-    desc: Run QUnit tests in a real Chrome WebExtension context using Puppeteer.
-    aliases: [to]
+      - cmd: rm -rf ~/.cache/puppeteer
+
+  test:
+    desc: Run QUnit tests in Chrome using Puppeteer.
     cmds:
       - cmd: node ext/test/qunit-puppeteer.mjs
 
-  test-webextension:
+  testm:
+    desc: Open QUnit tests in Chrome for manual inspection.
+    cmds:
+      - cmd: node ext/test/qunit-terminal.mjs
+
+  testw:
     desc: Run RetroTxt WebExtension with proper file:/// URL handling.
-    aliases: [ext]
+    dir: ext
     cmds:
       - cmd: echo 'Testing RetroTxt WebExtension with file:/// URLs...'
-      - cmd: cd ext && node test/autogen-webextension.mjs
+      - cmd: node test/autogen-webextension.mjs
       - cmd: echo 'WebExtension test completed. Check browser for results.'
-
-  # documentation
-  docs-build:
-    desc: Build the current documentation in use on https://docs.retrotxt.com.
-    aliases: [doc]
-    preconditions:
-      - sh: pip show mkdocs-material
-        msg: '{{.REQMAT}}'
-      - sh: pnpm -v
-        msg: '{{.REQPNPM}}'
-      - sh: pnpm mkdocs -V
-        msg: '{{.REQDOCS}}'
-    cmds:
-      - cmd: pnpm mkdocs build
-
-  docs-serve:
-    desc: Run an internal server to view the documentation in `docs`.
-    aliases: [docs]
-    preconditions:
-      # - sh: pip show mkdocs-material
-      #   msg: "{{.REQMAT}}"
-      - sh: pnpm -v
-        msg: '{{.REQPNPM}}'
-      - sh: pnpm mkdocs -V
-        msg: '{{.REQDOCS}}'
-    cmds:
-      - cmd: pnpm mkdocs serve
-        ignore_error: true # ignore Ctrl-C exit interrupts

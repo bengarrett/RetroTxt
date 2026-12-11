@@ -8,6 +8,10 @@ on:
       - main
     paths:
       - "docs/**"
+      - "mkdocs.yml"
+concurrency:
+  group: mkdocs-deploy
+  cancel-in-progress: true
 jobs:
   deploy:
     runs-on: ubuntu-latest

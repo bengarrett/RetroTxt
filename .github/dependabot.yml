@@ -16,8 +16,3 @@ updates:
     schedule:
       interval: "weekly"
     target-branch: "main"
-  - package-ecosystem: "pip"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-    target-branch: "main"

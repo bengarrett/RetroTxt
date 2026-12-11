@@ -71,6 +71,11 @@ nav:
       - 🔗 Contributing: https://github.com/bengarrett/RetroTxt/blob/main/.github/CONTRIBUTING.md
       - 🔗 License: https://github.com/bengarrett/RetroTxt/blob/main/LICENSE
 
+# Intentionally hidden from nav
+not_in_nav: |
+  usage/cfg.md
+  usage/char.md
+
 plugins:
   - search
 

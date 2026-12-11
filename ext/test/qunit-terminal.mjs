@@ -1,4 +1,4 @@
-/* task command: test */
+/* task command: testm */
 import puppeteer from 'puppeteer';
 import path from 'path';
 import { fileURLToPath } from 'url';

@@ -1,4 +1,4 @@
-/* task command: test-old */
+/* task command: test */
 import puppeteer from 'puppeteer';
 import chalk from 'chalk';
 import path from 'path';
@@ -53,10 +53,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
     );
   });
 
+  let resolveDone;
+  const donePromise = new Promise((resolve) => {
+    resolveDone = resolve;
+  });
+
   await page.exposeFunction('onQUnitDone', (results) => {
-    page.evaluate((res) => {
-      window.__qunit_done_results__ = res;
-    }, results);
+    resolveDone(results);
   });
   await page.goto(testPage);
   // inject native event hooks once the QUnit instance is ready
@@ -73,7 +76,14 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
           });
         });
         qunitInstance.on('runEnd', (runResult) => {
-          window.onQUnitDone(runResult);
+          const counts = runResult.testCounts || {};
+          window.onQUnitDone({
+            status: runResult.status,
+            passed: counts.passed ?? 0,
+            failed: counts.failed ?? 0,
+            total: counts.total ?? 0,
+            runtime: runResult.runtime ?? 0,
+          });
         });
       },
       get() {
@@ -88,15 +98,14 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
   let exitCode = 0;
   try {
-    await page.waitForFunction('window.__qunit_done_results__ !== undefined', {
-      timeout: 60000,
-    });
-    console.log('Tests completed, retrieving results...');
-    const result = await page.evaluate(() => window.__qunit_done_results__);
-    console.log(
-      `QUnit Results: ${result.status.toUpperCase()} — ${result.stats.passed} passed, ${result.stats.failed} failed, ${result.stats.total} total, runtime: ${result.stats.runtime}ms`
+    const timeoutPromise = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('Waiting failed: 60000ms exceeded')), 60000)
     );
-    if (result.stats.failed > 0) {
+    const result = await Promise.race([donePromise, timeoutPromise]);
+    console.log(
+      `QUnit Results: ${result.status.toUpperCase()} — ${result.passed} passed, ${result.failed} failed, ${result.total} total, runtime: ${result.runtime}ms`
+    );
+    if (result.failed > 0) {
       exitCode = 1;
     }
   } catch (error) {

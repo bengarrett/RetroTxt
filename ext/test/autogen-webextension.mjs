@@ -194,6 +194,16 @@ async function testWebExtensionProper() {
       );
     }
 
+    const autoExit =
+      process.argv.includes('--exit') ||
+      process.env.CI === '1' ||
+      process.env.CI === 'true';
+
+    if (autoExit) {
+      await browser.close();
+      process.exit(hasHtmlElements ? 1 : 0);
+    }
+
     // Keep browser open for manual inspection
     console.log('Browser will remain open for manual inspection...');
     console.log('The extension should process the file content.');

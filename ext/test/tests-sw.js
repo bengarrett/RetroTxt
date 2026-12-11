@@ -1,4 +1,4 @@
-/* global QUnit, Downloads, Engine, Extension, Security, Tab, Tabs, WebBrowser */
+/* global Downloads, Engine, Extension, Security, Tab, Tabs, WebBrowser */
 'use strict';
 
 try {

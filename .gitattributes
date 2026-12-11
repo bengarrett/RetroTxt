@@ -4,5 +4,3 @@
 *.js    text eol=lf
 *.json  text eol=lf
 
-# Custom for Visual Studio.
-*.cs     diff=csharp

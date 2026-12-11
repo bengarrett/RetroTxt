@@ -10,7 +10,7 @@ import noUnsanitizedPlugin from 'eslint-plugin-no-unsanitized';
 export default [
   // Block 2: Dedicated Security Configuration
   {
-    files: ['scripts/**/*.js'],
+    files: ['ext/scripts/**/*.js'],
     plugins: {
       security: securityPlugin,
       'no-unsanitized': noUnsanitizedPlugin,
@@ -24,7 +24,7 @@ export default [
     ignores: [
       'ext/js/**',
       'ext/test/qunit.js',
-      'site/assets/javascripts/**',
+      'site/**',
       '**/*.min.js',
       '**/*.min.css',
     ],
@@ -35,7 +35,6 @@ export default [
       ...js.configs.recommended.rules,
     },
   },
-  //js.configs.recommended,
   {
     files: ['ext/.web-ext-chrome.mjs'],
     languageOptions: {
@@ -44,20 +43,10 @@ export default [
     },
   },
   {
-    files: ['ext/scripts/test-webextension-proper.js'],
-    languageOptions: {
-      ecmaVersion: 'latest',
-      globals: {
-        ...globals.node,
-      },
-    },
-  },
-  {
     files: [
       'ext/scripts/**/*.js',
-      '!ext/scripts/test-webextension-proper.js',
-      'test/**/*.js',
-      'test/**/*.mjs',
+      'ext/test/**/*.js',
+      'ext/test/**/*.mjs',
     ],
     languageOptions: {
       ecmaVersion: 'latest',
@@ -112,16 +101,6 @@ export default [
       'no-nested-ternary': 'warn',
       'no-negated-condition': 'warn',
       'no-multi-assign': 'warn',
-      // "no-magic-numbers": [
-      //   "warn",
-      //   {
-      //     ignore: [-1, 0, 1, 2],
-      //     ignoreArrayIndexes: true,
-      //     ignoreDefaultValues: true,
-      //     ignoreClassFieldInitialValues: true,
-      //     enforceConst: true,
-      //   },
-      // ],
       'no-loop-func': 'warn',
       'no-lonely-if': 'warn',
       'no-implied-eval': 'warn',
@@ -133,19 +112,9 @@ export default [
       'no-extend-native': 'error',
     },
   },
-  // Qunit tests files
+  // QUnit test files
   {
-    files: [
-      'ext/test/qunit-bridge.js',
-      'ext/test/tests-examples.js',
-      'ext/test/tests-example-files.js',
-      'ext/test/tests-helpers.js',
-      'ext/test/tests-parse_ansi-sequences.js',
-      'ext/test/tests-parse_ansi.js',
-      'ext/test/tests-parse_dos.js',
-      'ext/test/tests-retrotxt.js',
-      'ext/test/tests-xss.js',
-    ],
+    files: ['ext/test/qunit-bridge.js', 'ext/test/tests-*.js'],
     languageOptions: {
       globals: {
         ...globals.qunit,
@@ -191,19 +160,9 @@ export default [
       'no-undefined': 'off',
     },
   },
-  // Puppeteer test files
+  // Puppeteer / Node test files
   {
-    files: [
-      'ext/test/autogen-benchmark-error.mjs',
-      'ext/test/autogen-benchmark-perf.mjs',
-      'ext/test/autogen-benchmark.mjs',
-      'ext/test/autogen-lint-security.mjs',
-      'ext/test/autogen-metric.mjs',
-      'ext/test/autogen-webextension.mjs',
-      'ext/test/qunit-headless.mjs',
-      'ext/test/qunit-puppeteer.mjs',
-      'ext/test/qunit-terminal.mjs',
-    ],
+    files: ['ext/test/**/*.mjs'],
     languageOptions: {
       globals: {
         ...globals.node,
@@ -220,9 +179,6 @@ export default [
     ...css.configs.recommended,
     rules: {
       ...css.configs.recommended.rules,
-      'require-atomic-updates': 'off',
-      'no-irregular-whitespace': 'off',
-      'no-useless-assignment': 'off',
       'css/use-baseline': 'off',
       'css/font-family-fallbacks': 'off',
       'css/no-invalid-properties': [
