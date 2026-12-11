@@ -10,7 +10,7 @@ hide:
 
 [Manifest V3](https://developer.chrome.com/docs/extensions/mv3/intro/) is Google's replacement API for third-party Extensions on the Chromium web engine. The announcement meant the retirement of the long-established Manifest V2 Extensions for all Chromium browsers. RetroTxt 5 uses Manifest V3, while prior editions use Manifest V2.
 
-__Firefox__ has limited support for Manifest V3, and there is no priority or a timeline for its full implementation.
+__Firefox__ still does not support Manifest V3 `background.service_worker` and uses event pages instead. Because of this, RetroTxt 5 only targets Chromium-based browsers.
 
 ---
 

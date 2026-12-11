@@ -57,7 +57,7 @@ These are the directories and files that comprise of RetroTxt source code.
 | ↳ `text_colors_8bit.css` | Xterm 256 colours for ANSI colour classes |
 | ↳ `text_colors_bbs.css` | Shared BBS colours and font styles |
 | ↳ `text_colors_blink.css` | Simulate terminal blinking text |
-| ↳ `text_colors_c64.css` | Commodore 64 ANSI color pallete |
+| ↳ `text_colors_c64.css` | Commodore 64 ANSI color palette |
 | ↳ `text_colors_cga_0.css` | CGA 0 ANSI color pallete |
 | ↳ `text_colors_cga_1.css` | CGA 1 ANSI color pallete |
 | ↳ `text_colors_gray.css` | Monochrome ANSI color pallete |

@@ -10,7 +10,7 @@ hide:
 
 ## Package management
 
-The [pnpm](https://pnpm.io/) application, known for its speed and compactness, is a drop-in replacement for [npm](https://www.npmjs.com/ and is compatible with the universal `package.json` file.
+The [pnpm](https://pnpm.io/) application, known for its speed and compactness, is a drop-in replacement for [npm](https://www.npmjs.com/) and is compatible with the universal `package.json` file.
 
 ## Build tool
 
@@ -21,15 +21,27 @@ $ cd RetroTxt
 $ task --list
 
 task: Available tasks for this project:
-* build:               Creates the submission package for Chrome.
-* checks:              heck, run and print the versions of the task commands and dependencies.
-* default:             List the available tasks.
-* dep-copy:            Copies the dependencies from `node_modules` over to the `ext` directory.
-* dep-install:         Installs both the dependencies and dev-dependencies contained in the package.json.
-* dep-update:          Updates all dependencies to the latest version and copies them to the `ext` directory.
-* docs-build:          Build the current documentation in use on https://docs.retrotxt.com.
-* docs-serve:          Run an internal server to view the documentation in `docs`.
-* lint:                Lint the JavaScript files in the `ext` directory.
+* build:            Creates the submission package for Chrome.
+* checks:           Check, run and print the versions of the task commands and dependencies.
+* docs-build:       Build the current documentation in use on https://docs.retrotxt.com.
+* docs-serve:       Run an internal server to view the documentation in `docs`.
+* instb:            Installs both the dependencies and dev-dependencies contained in the package.json.
+* instd:            Install required Python packages for documentation (mkdocs, mkdocs-material).
+* instp:            Download the required Chrome browser for Puppeteer.
+* lint:             Lint the JavaScript and CSS files in the `ext` directory.
+* lintb:            Run performance benchmarks.
+* lintbe:           Run error handling benchmarks.
+* lintbp:           Run expanded performance benchmarks.
+* lintm:            Track and compare metrics over time.
+* pkg-copy:         Copies the dependencies from `node_modules` over to the `ext` directory.
+* pkg-new:          Interactively update to the latest dependencies and copy them to the `ext` directory.
+* pkg-update:       Updates all dependencies to the latest version and copies them to the `ext` directory.
+* rmp:              Remove the downloaded Chrome browser for Puppeteer.
+* test:             Run QUnit tests in Chrome using Puppeteer.
+* testc:            Run QUnit tests with real V8 JavaScript code coverage.
+* testm:            Open QUnit tests in Chrome for manual inspection.
+* testo:            Run headless smoke test on the Options page (options.html / options.js).
+* testw:            Run RetroTxt WebExtension with proper file:/// URL handling.
 ```
 
 ## Documentation

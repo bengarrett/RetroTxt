@@ -32,11 +32,8 @@ RetroTxt has a few third-party dependencies and tools for initialization in the 
 # Change to the RetroTxt directory
 cd RetroTxt
 
-# Install the dependencies
-pnpm install
-
-# Initialize the RetroTxt Extension
-task dep-install
+# Install the dependencies and initialize the RetroTxt Extension
+task instb
 ```
 
 ## (optional) Edit the manifest file

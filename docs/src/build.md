@@ -22,7 +22,7 @@ Clone the repository.
 
 ```bash title="Initialize the build"
 cd RetroTxt
-task init
+task instb
 ```
 
 ## Branching and pull request
@@ -51,7 +51,7 @@ pnpm update --dev
 Use [Task](https://taskfile.dev/) to update the RetroTxt dependencies.
 
 ```bash
-task dep-update
+task pkg-update
 ```
 
 ## Browser addon stores
