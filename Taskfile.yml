@@ -202,6 +202,11 @@ tasks:
     cmds:
       - cmd: node ext/test/qunit-terminal.mjs
 
+  testo:
+    desc: Run headless smoke test on the Options page (options.html / options.js).
+    cmds:
+      - cmd: node ext/test/test-options.mjs
+
   testw:
     desc: Run RetroTxt WebExtension with proper file:/// URL handling.
     dir: ext

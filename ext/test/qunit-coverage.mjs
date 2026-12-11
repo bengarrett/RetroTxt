@@ -8,6 +8,7 @@ import { fileURLToPath } from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const SKIPPED_SCRIPTS = new Map([
+  ['options.js', 'options page UI (tested via task testo)'],
   ['popup.js', 'thin UI event wiring'],
   ['sw/background.js', 'MV3 service worker bootstrap'],
   ['sw/error.js', 'logging/error helper'],
