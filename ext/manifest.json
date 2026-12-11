@@ -69,30 +69,14 @@
   "version": "5.6.1",
   "web_accessible_resources": [
     {
-      "resources": ["css/*.css"],
-      "matches": [
-        "*://*.retrotxt.com/*",
-        "https://*/*",
-        "http://*/*",
-        "file://*/*"
-      ]
-    },
-    {
       "resources": [
+        "css/*.css",
+        "fonts/*.woff2",
         "js/linkify.js",
         "js/linkify-element.js",
         "js/linkify-plugin-ip.js",
         "js/purify.js"
       ],
-      "matches": [
-        "*://*.retrotxt.com/*",
-        "https://*/*",
-        "http://*/*",
-        "file://*/*"
-      ]
-    },
-    {
-      "resources": ["fonts/*.woff2"],
       "matches": [
         "*://*.retrotxt.com/*",
         "https://*/*",
