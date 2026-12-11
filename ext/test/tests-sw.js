@@ -1,4 +1,4 @@
-/* global Downloads, Engine, Extension, Security, Tab, Tabs, WebBrowser */
+/* global askForSettings, Downloads, Engine, Extension, monitorDownloads, Omnibox, Security, Tab, tabInvoke, Tabs, unexpected, WebBrowser */
 'use strict';
 
 try {
@@ -170,4 +170,73 @@ QUnit.test(`Extension() class`, (assert) => {
     `ibm_vga_8x16`,
     `retro font should be ibm_vga_8x16`
   );
+});
+
+QUnit.test(`Omnibox() class`, async (assert) => {
+  const omnibox = new Omnibox();
+  assert.ok(
+    omnibox.suggestions instanceof Map,
+    `suggestions should be a Map`
+  );
+  assert.strictEqual(
+    omnibox.suggestions.get(`fonts`),
+    `RetroTxt - font selection`,
+    `fonts suggestion should be registered`
+  );
+  assert.ok(
+    omnibox.keys.includes(`version`) && omnibox.keys.includes(`useful`),
+    `default command keys should be populated`
+  );
+
+  const fontMatches = omnibox._getMatchingProperties(`fon`);
+  assert.strictEqual(fontMatches.length, 1, `'fon' should match 1 command`);
+  assert.strictEqual(
+    fontMatches[0].content,
+    `fonts`,
+    `'fon' should match 'fonts'`
+  );
+
+  const noMatches = omnibox._getMatchingProperties(`zzz`);
+  assert.strictEqual(noMatches.length, 0, `'zzz' should match 0 commands`);
+
+  await omnibox.startup();
+  assert.ok(true, `startup() should register omnibox listeners without throwing`);
+});
+
+QUnit.test(`Message handlers`, (assert) => {
+  let settingsPayload = null;
+  askForSettings(false, (res) => {
+    settingsPayload = res;
+  });
+  assert.ok(
+    settingsPayload && settingsPayload.response instanceof Map,
+    `askForSettings() should respond with extension defaults Map`
+  );
+  assert.strictEqual(
+    settingsPayload.response.get(`fontFamilyName`),
+    `ibm_vga_8x16`,
+    `defaults should include fontFamilyName`
+  );
+
+  const originalStartup = Downloads.prototype.startup;
+  let startupArg = null;
+  Downloads.prototype.startup = function (val) {
+    startupArg = val;
+  };
+  try {
+    monitorDownloads(false, { monitorDownloads: true });
+    assert.strictEqual(
+      startupArg,
+      true,
+      `monitorDownloads() should pass boolean flag to Downloads.startup()`
+    );
+  } finally {
+    Downloads.prototype.startup = originalStartup;
+  }
+
+  tabInvoke(false, { tabID: 1 });
+  assert.ok(true, `tabInvoke() should ignore messages without init`);
+
+  unexpected(false, { unknown: true });
+  assert.ok(true, `unexpected() should handle unknown messages without throwing`);
 });

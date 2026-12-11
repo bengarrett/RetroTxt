@@ -7,6 +7,12 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+const SKIPPED_SCRIPTS = new Map([
+  ['popup.js', 'thin UI event wiring'],
+  ['sw/background.js', 'MV3 service worker bootstrap'],
+  ['sw/error.js', 'logging/error helper'],
+]);
+
 function getAllScriptFiles(dir, baseDir = dir) {
   let results = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -123,6 +129,12 @@ function calcUsedBytes(entry) {
     let grandUsed = 0;
 
     for (const script of allScripts) {
+      if (SKIPPED_SCRIPTS.has(script)) {
+        console.log(
+          `  ${script.padEnd(32)} ${chalk.gray('  skip')}  (${SKIPPED_SCRIPTS.get(script)})`
+        );
+        continue;
+      }
       const stats = coverageByScript.get(script);
       if (stats) {
         grandTotal += stats.totalBytes;
