@@ -109,8 +109,11 @@ async function localizeWord(word = ``, className = ``) {
  * @returns A result or default value.
  */
 function localGet(key, result) {
-  const name = Object.getOwnPropertyNames(result)[0]
-  let value = result[name]
+  const name =
+    result && typeof result === `object`
+      ? Object.getOwnPropertyNames(result)[0]
+      : undefined
+  let value = typeof name !== `undefined` ? result[name] : undefined
   if (typeof name === `undefined`) {
     value = new OptionsReset().get(key)
     localStore(key, value)
@@ -178,7 +181,7 @@ class HTML {
    * Hide future update notices for RetroTxt.
    */
   async hideNotice() {
-    const key = `updateNotice`
+    const key = `settingsNewUpdateNotice`
     const button = document.getElementById(`updateNoticeBtn`)
     if (button) {
       addListenerOnce(button, 'click', () => {
@@ -186,8 +189,9 @@ class HTML {
           "Stop this update tab from launching with future RetroTxt upgrades?",
         )
         if (!result) return
-        chrome.storage.local.set({ [key]: false })
-        globalThis.close()
+        chrome.storage.local.set({ [key]: false }, () => {
+          globalThis.close()
+        })
       }, 'updateNoticeHandler')
     }
   }
@@ -264,15 +268,15 @@ class HTML {
       if (m.options_ui.page.startsWith(`moz-extension`, 0) === true) {
         browser = `Firefox`
         setting = `about:preferences`
-        document.getElementById(`5starFirefox`).display = `inline`
+        document.getElementById(`5starFirefox`).style.display = `inline`
       } else if (navigator.userAgent.includes(`Edg/`)) {
         browser = `Edge`
         setting = `edge://settings/fonts`
-        document.getElementById(`5starEdge`).display = `inline`
+        document.getElementById(`5starEdge`).style.display = `inline`
       } else {
         browser = `Chrome`
         setting = `chrome://settings/fonts`
-        document.getElementById(`5starChrome`).display = `inline`
+        document.getElementById(`5starChrome`).style.display = `inline`
       }
       titles.forEach((elm) => {
         if (elm.textContent === null) return
@@ -595,7 +599,13 @@ class CheckBox {
  * @class Initialise
  * @extends {CheckBox}
  */
+const OptionTabHome = 0
+const OptionTabDoc = 7
+
 class Initialise extends CheckBox {
+  static optionMin = OptionTabHome
+  static optionMax = OptionTabDoc
+
   constructor() {
     super()
     this.defaults = new OptionsReset()
@@ -611,8 +621,8 @@ class Initialise extends CheckBox {
     this.id = ``
     this.key = ``
     this.value = ``
-    this.optionMin = 0
-    this.optionMax = 7
+    this.optionMin = OptionTabHome
+    this.optionMax = OptionTabDoc
   }
   /**
    * Checks for and executes run-once Options.
@@ -631,13 +641,13 @@ class Initialise extends CheckBox {
     }
     // check #2 - html checkboxes
     this.boxes.forEach((key, id) => {
-      this.id = `${id}`
-      this.key = `${key}`
       chrome.storage.local.get(key, (result) => {
         const value = localGet(key, result)
+        this.id = `${id}`
+        this.key = `${key}`
         this.value = value
         this._checkBoolean(id, key, value)
-        switch (this.key) {
+        switch (key) {
           case `settingsWebsiteViewer`:
           case `textDOSControlGlyphs`:
           case `textBlinkingCursor`:
@@ -700,7 +710,7 @@ class Initialise extends CheckBox {
     switch (value) {
       case `false`:
         chrome.storage.local.set({ [key]: false })
-        return (input.checked = true)
+        return (input.checked = false)
       case `true`:
         chrome.storage.local.set({ [key]: true })
         return (input.checked = true)
@@ -711,7 +721,7 @@ class Initialise extends CheckBox {
       default:
         if (fix === ``)
           handleError(`Initialise._checkBoolean(${id}) = "${value}"`)
-        chrome.storage.local.set({ [`${key}`]: `${fix}` })
+        chrome.storage.local.set({ [`${key}`]: fix })
         input.checked = fix === true
     }
   }
@@ -1637,8 +1647,8 @@ class Hero {
 class Backup {
   async newInstall() {
     chrome.storage.sync.get(null, (items) => {
-      const count = Object.keys(items).length
-      if (!items || count === 0)
+      const count = items ? Object.keys(items).length : 0
+      if (count === 0)
         return console.info(`No storage.sync backup found.`)
       const ok = confirm(
         `Use sync storage settings, found ${count} configurations?`,
@@ -1881,12 +1891,12 @@ class Hosts {
     const hosts = new Configuration().domains(),
       key = `settingsWebsiteDomains`
     chrome.storage.local.get(key, (result) => {
-      const mergeNoDupes = [...new Set([...result[key], ...hosts])]
+      const existing = Array.isArray(result[key]) ? result[key] : []
+      const mergeNoDupes = [...new Set([...existing, ...hosts])]
       localStore(`settingsWebsiteDomains`, mergeNoDupes)
       this._clear()
       for (const host of mergeNoDupes) {
         this._add(host, false)
-        this.hostnames = [...this.hostnames, host]
       }
     })
   }
@@ -2024,8 +2034,8 @@ chrome.storage.onChanged.addListener((changes, namespace) => {
     if (typeof QUnit !== 'undefined') return
     SetIcon()
     const init = new Initialise()
-    // lookup and applies checked, selections, active, once the HTML is loaded and parsed
-    document.addEventListener(`DOMContentLoaded`, init.checks())
+    // lookup and apply checked, selections, active states
+    init.checks()
     // modifies `html/options.html`
     init.updates()
     // restore any saved options and apply event listeners
