@@ -44,7 +44,7 @@ function Titleize(sentences = ``) {
   ]
   Object.freeze(acronyms)
   const sentence = sentences.replaceAll(`_`, ` `)
-  const words = sentence.split(/[` `/-]/), // split both spaces and hyphens
+  const words = sentence.split(/[ -]/), // split both spaces and hyphens
     nonAlphabet = new RegExp(/[^A-Z]+/g)
   words.forEach((w, i) => {
     const word = w.toUpperCase()
@@ -377,7 +377,8 @@ class Guess extends BrowserEncodings {
   codePage(charSet = ``, outputObj = {}) {
     if (typeof charSet !== `string` && charSet !== null)
       CheckArguments(`charSet`, `string`, charSet)
-    if (typeof outputObj !== `object`) CheckArguments(`outputObj`, `object`, outputObj)
+    if (outputObj === null || typeof outputObj !== `object`)
+      CheckArguments(`outputObj`, `object`, outputObj)
     // if there was no useful SAUCE data then use the transcode setting
     let sauceSet = charSet
     if (charSet === ``) {
@@ -461,7 +462,7 @@ class Guess extends BrowserEncodings {
     let i = length
     while (i--) {
       if (i < length - limit) break
-      const position = length - i || 0,
+      const position = length - 1 - i,
         codePoint = this.text.codePointAt(position)
       if (typeof codePoint !== `undefined`)
         finds.hex = codePoint.toString(radix) // not used
@@ -532,8 +533,10 @@ class Guess extends BrowserEncodings {
       // exit scan after the encoding has been guessed
       if (finds.page > 0) break
     }
-    if (finds.iso8859 > 0) finds.page = 4
-    if (finds.cp437 > finds.iso8859) finds.page = 1
+    if (finds.page === 0) {
+      if (finds.iso8859 > 0) finds.page = 4
+      if (finds.cp437 > finds.iso8859) finds.page = 1
+    }
     return this.characterSets[finds.page]
   }
   // turns an array of character strings into an array of Unicode decimal values
@@ -690,7 +693,7 @@ class FontFamily {
     // options also passes 'Text render' on mouseOver through here
     if ([`normal`, `shadowed`].includes(this.key.toLowerCase())) {
       this.family = this.key.toLowerCase()
-      return `this.key.toLowerCase()`
+      return this.family
     }
     // IBM specific batch edits
     const ibm = this.key
@@ -907,7 +910,6 @@ class FontFamily {
       }
       switch (name.slice(0, 6)) {
         case `dg_one`:
-        case `dg_one_alt`:
           return `Data General/One`
         case `spleen`:
         case `unscii`:

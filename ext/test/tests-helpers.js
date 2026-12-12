@@ -243,6 +243,36 @@ QUnit.test(`Guess() class`, (assert) => {
   guess = new Guess(`Hello world`);
   result = guess._characterSet(`Hello world`);
   assert.equal(result, Cs.OutputISO8859_1, `Should be \`OutputISO8859_1\``);
+  guess = new Guess(`€`);
+  assert.equal(
+    guess._characterSet(),
+    Cs.OutputUS_ASCII,
+    `Single distinctive char at index 0 should not be skipped`
+  );
+  guess = new Guess(`é€`);
+  assert.equal(
+    guess._characterSet(),
+    Cs.OutputUS_ASCII,
+    `Early-break distinctive char should not be overwritten by earlier ISO-8859 count`
+  );
+  guess = new Guess(`╔═══╗`);
+  assert.equal(
+    guess._characterSet(),
+    Cs.Windows_1252_English,
+    `Unicode box-drawing artChars should match page 6`
+  );
+  guess = new Guess(`😀`);
+  assert.equal(
+    guess._characterSet(),
+    Cs.DOS_437_English,
+    `High Unicode code point (>= 65535) should match page 7`
+  );
+  guess = new Guess(``);
+  assert.equal(
+    guess._characterSet(),
+    Cs.OutputISO8859_1,
+    `Empty string should fall back to default page 0`
+  );
 });
 
 QUnit.test(`Configuration() class`, (assert) => {
