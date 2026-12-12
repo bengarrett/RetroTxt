@@ -234,8 +234,9 @@ class Cursor extends Resetter {
       }
       return move
     }
-    const count = position(),
-      end = cursor.column + count - 1,
+    const count = position()
+    if (count <= 0) return
+    const end = cursor.column + count - 1,
       element = italicElement()
     if (cursor.column === end)
       domObject.html = `${domObject.html}</i><i id="column-${cursor.column
@@ -1103,7 +1104,7 @@ class Markup {
         this._parseNamedSetMode(parseInt(item1))
         ecma48.colorDepth = this.colorDepth
         ecma48.font = this.font
-        ecma48.maxColumns = this.maxColumns
+        cursor.maxColumns = this.maxColumns
         return
       case `LW+`:
         return console.log(`%cLW-${row}%c control is ignored.`, mark, unmark)
@@ -1466,7 +1467,7 @@ class Scan {
         return `SGR,1,0`
       case peak._1: // ←[1m
         if (digit._0) return `SGR,2,${String.fromCharCode(peak._0)}`
-        return
+        return ``
       case peak._2: // ←[31m
         if (digit._0 && digit._1)
           return `SGR,3,${String.fromCharCode(peak._0)}${String.fromCharCode(
@@ -1541,6 +1542,7 @@ class Scan {
       six = 54,
       seven = 55,
       eight = 56,
+      nine = 57,
       equal = 61,
       gt = 62,
       lt = 63
@@ -1549,7 +1551,7 @@ class Scan {
       case resetMode:
         if ([equal, gt, lt].includes(peak._0))
           if (peak._1 === one)
-            if ([three, four, five, six, seven, eight].includes(peak._2))
+            if ([three, four, five, six, seven, eight, nine].includes(peak._2))
               // ←[=13h 2 digit mode with a character prefix
               return this._setMode(peak._3, [peak._1, peak._2])
     }
@@ -1565,7 +1567,7 @@ class Scan {
       case setMode:
       case resetMode:
         if (peak._0 === one)
-          if ([three, four, five, six, seven, eight].includes(peak._1))
+          if ([three, four, five, six, seven, eight, nine].includes(peak._1))
             // ←[13h 2 digit mode
             return this._setMode(peak._2, [peak._0, peak._1], false)
     }
@@ -1699,10 +1701,10 @@ class Scan {
         codes: for (let i = 1; i < count; i++) {
           const value = parseInt(values[i], 10)
           // handle xterm 256 colour codes
-          if ([foreground, background].includes(value) && count - i > 1) {
+          if ([foreground, background].includes(value) && count - i > 2) {
             cs.next1 = parseInt(values[i + 1], 10)
             cs.next2 = parseInt(values[i + 2], 10)
-            if (isXterm256(cs.next1, cs.next2)) {
+            if (!Number.isNaN(cs.next2) && isXterm256(cs.next1, cs.next2)) {
               cs.name += `+${value}${cs.next2}`
               i += 2
               continue codes
@@ -1953,8 +1955,9 @@ class Scan {
       t = 116,
       notFound = ``
     const valid = (value) => {
-      if (value < min) return false
-      if (value > max) return false
+      if (value === ``) return false
+      const num = Number(value)
+      if (Number.isNaN(num) || num < min || num > max) return false
       return true
     }
     const rgb = { split: [], join: `` }

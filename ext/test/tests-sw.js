@@ -272,7 +272,7 @@ QUnit.test(`Menu() class : startup waits for removeAll`, async (assert) => {
       `removeAll should finish before creating new menu items`
     );
   } finally {
-    chrome.contextMenus.removeAll = originalRemoveAll;
-    chrome.contextMenus.create = originalCreate;
+    Reflect.set(chrome.contextMenus, `removeAll`, originalRemoveAll);
+    Reflect.set(chrome.contextMenus, `create`, originalCreate);
   }
 });

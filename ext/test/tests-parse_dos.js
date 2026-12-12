@@ -612,3 +612,55 @@ QUnit.test(`BBS() class`, (assert) => {
     `Should return PCBoard text as HTML`
   );
 });
+
+QUnit.test(`BBS() class : _BBlocks()`, (assert) => {
+  const bbs = new BBS();
+  const emptyRow = bbs._BBlocks(``);
+  assert.strictEqual(
+    emptyRow.nodeName,
+    `DIV`,
+    `Empty row should return a DIV element, not a Text node`
+  );
+  const strayClose = bbs._BBlocks(`abc⮘def`);
+  assert.strictEqual(
+    strayClose.nodeName,
+    `DIV`,
+    `Stray closing marker should not throw`
+  );
+});
+
+QUnit.test(`BBS() class : Telegard and Wildcat hex regex`, (assert) => {
+  const telegard = new BBS(`\`|Ahello`)._normalizeTelegard();
+  assert.false(
+    telegard.innerHTML.includes(`PB|`),
+    `Telegard should not treat literal '|' as a hex digit`
+  );
+  const wildcat = new BBS(`@|A@hello`)._normalizeWildcat();
+  assert.false(
+    wildcat.innerHTML.includes(`PB|`),
+    `Wildcat should not treat literal '|' as a hex digit`
+  );
+});
+
+QUnit.test(`BBS() class : _replaceEscapedChars() unescapes quotes`, (assert) => {
+  const bbs = new BBS();
+  bbs.sanitizedText = `&quot;hello&quot; &amp; &#039;world&#039;`;
+  assert.strictEqual(
+    bbs._replaceEscapedChars(),
+    `"hello" & 'world'`,
+    `Should unescape quotes and ampersands`
+  );
+});
+
+QUnit.test(`BBS() class : Renegade and WWIV pipe codes`, (assert) => {
+  const renegade = new BBS(`|04red text`).normalize();
+  assert.ok(
+    renegade.innerHTML.includes(`P04`) && renegade.textContent.includes(`red text`),
+    `Renegade |04 should render foreground color P04`
+  );
+  const wwiv = new BBS(`|#1blue text`).normalize();
+  assert.ok(
+    wwiv.textContent.includes(`blue text`),
+    `WWIV |#1 should normalize without dropping text`
+  );
+});

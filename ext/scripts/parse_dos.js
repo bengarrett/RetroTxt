@@ -40,7 +40,7 @@ const SECURE_DOMPURIFY_CONFIG = {
 function sanitizer(text) {
   try {
     const clean = DOMPurify.sanitize(text, SECURE_DOMPURIFY_CONFIG);
-    if (clean && clean !== text && !clean.includes(`<script>`)) {
+    if (typeof clean === `string` && !clean.includes(`<script>`)) {
       return clean;
     }
     if (DeveloperModeDebug) {
@@ -938,7 +938,10 @@ class BBS {
       bringAttentionClose = `⮘`;
     // handle empty rows by inserting a space character between the
     // <div></div> elements, this must keep appendChild() and createTextNode()
-    if (text === ``) return div.appendChild(document.createTextNode(` `));
+    if (text === ``) {
+      div.appendChild(document.createTextNode(` `));
+      return div;
+    }
     // RegExp to markout block characters
     const row = text.replace(
       RegExp(/([◘░▒▓█▄▐▌▀■]+)/, `ig`),
@@ -958,7 +961,7 @@ class BBS {
           break;
         case bringAttentionClose:
           // closes an opened b element
-          if (textNode.length > 0) {
+          if (b && textNode.length > 0) {
             b.append(`${textNode}`);
             div.append(b);
             textNode = ``;
@@ -1030,7 +1033,7 @@ class BBS {
     // as Telegard and PCBoard colour values are the same,
     // convert Telegard `-grave codes into PCBoard @-codes
     this.sanitizedText = this.text.replace(
-      RegExp(/`([0-9|A-F])([0-9|A-F])/gi, `ig`),
+      RegExp(/`([0-9A-F])([0-9A-F])/gi, `ig`),
       `@X$1$2`
     );
     return this._normalizeAtCodes();
@@ -1041,7 +1044,7 @@ class BBS {
   _normalizeWildcat() {
     // convert Wildcat to PCBoard @-codes as they're easier to `String.split()`
     this.sanitizedText = this.text
-      .replace(RegExp(/@([0-9|A-F])([0-9|A-F])@/gi, `ig`), `@X$1$2`)
+      .replace(RegExp(/@([0-9A-F])([0-9A-F])@/gi, `ig`), `@X$1$2`)
       .replace(RegExp(`@(CLS|CLS |PAUSE)@`, `ig`), ``);
     return this._normalizeAtCodes();
   }
@@ -1236,6 +1239,8 @@ class BBS {
     return this.sanitizedText
       .replace(RegExp(`&gt;`, `gi`), `>`)
       .replace(RegExp(`&lt;`, `gi`), `<`)
+      .replace(RegExp(`&quot;`, `gi`), `"`)
+      .replace(RegExp(`&#039;`, `gi`), `'`)
       .replace(RegExp(`&amp;`, `gi`), `&`);
   }
 }

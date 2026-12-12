@@ -1,4 +1,4 @@
-/*global SauceMeta handleMessages DOM Information Input Output PlainText*/
+/*global SauceMeta handleMessages DOM Information Input Invoke Output PlainText*/
 'use strict';
 
 const loremIpsum = `Cras sit amet purus urna. Phasellus in dapibus ex. Proin pretium eget leo ut gravida. Praesent egestas urna at tincidunt mollis. Vivamus nec urna lorem. Vestibulum molestie accumsan lectus, in egestas metus facilisis eget. Nam consectetur, metus et sodales aliquam, mi dui dapibus metus, non cursus libero felis ac nunc. Nulla euismod, turpis sed mollis faucibus, orci elit dapibus leo, vitae placerat diam eros sed velit. Fusce convallis, lorem ut vulputate suscipit, tortor risus rhoncus mauris, a mattis metus magna at lorem. Sed molestie velit ipsum, in vulputate metus consequat eget. Fusce quis dui lacinia, laoreet lectus et, luctus velit. Pellentesque ut nisi quis orci pulvinar placerat vel ac lorem. Maecenas finibus fermentum erat, a pulvinar augue dictum mattis. Aenean vulputate consectetur velit at dictum. Donec vehicula ante quis ante venenatis, eu ultrices lectus egestas. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia Curae`;
@@ -203,4 +203,14 @@ QUnit.test(`handleMessages function`, (assert) => {
   assert.equal(handleMessages(message), true, `Test message should be handled`);
   message.id = `test unexpected`;
   assert.equal(handleMessages(message), false, `Test message should fail`);
+});
+
+QUnit.test(`Invoke._addClasses() regression`, (assert) => {
+  const invoke = new Invoke();
+  const div = document.createElement(`div`);
+  invoke._addClasses(div, null);
+  assert.strictEqual(div.classList.length, 0, `null values should be ignored safely`);
+  invoke._addClasses(div, ` foo  bar `);
+  assert.true(div.classList.contains(`foo`), `Should add 'foo' despite leading space`);
+  assert.true(div.classList.contains(`bar`), `Should add 'bar' despite double space`);
 });

@@ -329,6 +329,12 @@ QUnit.test(`FontFamily() class`, (assert) => {
     `ERROR`,
     `Invalid font name should return in caps`
   );
+  fonts.key = `normal`;
+  assert.strictEqual(
+    fonts.set(),
+    `normal`,
+    `Text render key 'normal' should return 'normal', not a literal expression`
+  );
 });
 
 QUnit.test(`OptionsReset() class`, (assert) => {

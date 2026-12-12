@@ -1271,3 +1271,43 @@ QUnit.test(`Build() class decimals()`, (t) => {
     t.deepEqual(b._decimals(), result, `"${test}" should return [${result}]`);
   }
 });
+
+QUnit.test(`parse_ansi edge-case regressions`, async (t) => {
+  // 1. Malformed SGR ←[;m should not throw TypeError
+  const malformed = new Controls();
+  malformed.text = `←[;mhello`;
+  malformed.parse();
+  t.ok(
+    malformed.htmlString.includes(`hello`),
+    `Malformed SGR ←[;m should parse without throwing`
+  );
+
+  // 2. Cursor.columnElement(0) when column > maxColumns should not throw RangeError
+  cursor.column = 85;
+  cursor.maxColumns = 80;
+  await new Cursor().columnElement(0);
+  t.ok(true, `columnElement(0) with column > maxColumns should not throw`);
+
+  // 3. Truncated xterm-256 ←[38;5m should not emit SGR+38NaN
+  const scan = new Scan();
+  const xtermResult = scan._functionsForArray([`SGR`, `38`, `5`]);
+  t.false(
+    xtermResult.includes(`NaN`),
+    `Truncated xterm-256 should not emit NaN`
+  );
+
+  // 4. PabloDraw RGB should reject non-numeric channels
+  const badRgb = Array.from(`1;abc;0;0t`, (c) => c.charCodeAt(0));
+  t.strictEqual(
+    scan._pabloDrawRGB(badRgb),
+    ``,
+    `Non-numeric PabloDraw RGB channel should be rejected`
+  );
+
+  // 5. Mode 19 (←[=19h) should be recognized
+  t.strictEqual(
+    scan.controlCode(0, [155, -1, 61, 49, 57, 104]),
+    `SM,4,19`,
+    `Mode 19 (=19h) should be recognized as SM,4,19`
+  );
+});
