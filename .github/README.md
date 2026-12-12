@@ -14,7 +14,7 @@ Built using modern service workers that are more efficient and use far less brow
 
 ---
 
-### Install from, [the Chrome store](https://chrome.google.com/webstore/detail/retrotxt/gkjkgilckngllkopkogcaiojfajanahn) · [Microsoft addons](https://microsoftedge.microsoft.com/addons/detail/hmgfnpgcofcpkgkadekmjdicaaeopkog) · [Firefox addons](https://addons.mozilla.org/en-US/firefox/addon/retrotxt)
+### Install from [the Chrome store](https://chrome.google.com/webstore/detail/retrotxt/gkjkgilckngllkopkogcaiojfajanahn) · [Microsoft addons](https://microsoftedge.microsoft.com/addons/detail/hmgfnpgcofcpkgkadekmjdicaaeopkog) · [Firefox addons for older versions](https://addons.mozilla.org/en-US/firefox/addon/retrotxt)
 
 ![RetroTxt showcase](../docs/assets/showcase-clean.png)
 
@@ -26,7 +26,7 @@ VGA, CGA, Unix xterm, Apple IIgs, Commodore 64, monochrome and switchable iCE Co
 - Customizable font and background colors
 - SAUCE metadata parsing
 - Support for multiple text encodings<br>
-MS-DOS CP-437, Amiga ISO-8959-1, Windows 1252, Japanese Shift-JIS
+MS-DOS CP-437, Amiga ISO-8859-1, Windows 1252, Japanese Shift-JIS
 - Automatic fixes for block character and line artifacts
 - Hundreds of IBM PC font choices<br>
 VGA, EGA, CGA, MDA, PS/2, and more
@@ -41,9 +41,7 @@ Support RetroTxt, why not buy me a coffee? ☕ Use [Ko-fi](https://ko-fi.com/cod
 
 ## [Install](https://chrome.google.com/webstore/detail/retrotxt/gkjkgilckngllkopkogcaiojfajanahn)
 
-Suitable for all compatible browsers
-
-### · [Chrome store](https://chrome.google.com/webstore/detail/retrotxt/gkjkgilckngllkopkogcaiojfajanahn) · [Edge addons](https://microsoftedge.microsoft.com/addons/detail/hmgfnpgcofcpkgkadekmjdicaaeopkog)
+Suitable for all compatible browsers, see the links at the top of this page.
 
 ### · [Or use the source code](https://docs.retrotxt.com/src/)
 
@@ -51,7 +49,18 @@ Suitable for all compatible browsers
 
 ### · [Firefox](https://addons.mozilla.org/en-US/firefox/addon/retrotxt) halted
 
-Firefox support will resume once it fully implements support for service workers. A process that was once ongoing but abandoned in January 2021 after they gave up on Progressive Web Apps.
+RetroTxt 5 uses Manifest V3 service workers, which Firefox still does not support. Firefox uses event pages instead, so only an older version of RetroTxt is available for it.
+
+## Development
+
+The repository uses [Task](https://taskfile.dev) to run its common commands. Run `task --list` to see them all.
+
+```bash
+task instb   # install the dependencies
+task lint    # lint the scripts, styles and tests
+task test    # run the QUnit tests in headless Chrome
+task build   # create the package for the Chrome Web Store
+```
 
 ## [Privacy](https://docs.retrotxt.com/privacy)
 
@@ -74,18 +83,18 @@ Fonts from,
 - [_Retro Computer Fonts_](https://www.kreativekorp.com/software/fonts/index.shtml#retro) by Kreative Korp.
 - [_Typography articles_](https://damieng.com/blog/category/Typography/) by Damien Guard.
 
-[_Atari Classic TrueType Fonts_](http://members.bitstream.net/marksim/atarimac/fonts.html) by Mark L. Simonson.
-[_Atari ST 8x16 System_](https://www.dafont.com/atari-st-8x16-system-font.font) by divVerent.
-[_C64 TrueType_](https://style64.org/c64-truetype) by Style.
-[_Cascadia_](https://github.com/microsoft/cascadia-code) by Microsoft.
-[_IBM 3270_](https://github.com/rbanffy/3270font) by Ricardo Banffy.
-[_Intel One Mono_](https://github.com/intel/intel-one-mono) by Intel Corp.
-[_Mona_](https://monafont.sourceforge.net/index-e.html) in the public domain.
-[_MSX_](http://www.ateijelo.com/blog/2016/09/13/making-an-msx-font) by Andy Teijelo Pérez.
-[_Multi Platform Fonts_](https://github.com/rewtnull/amigafonts) by TrueSchool Ascii.
-[_Plex_](https://github.com/IBM/plex) by IBM Corp.
-[_Spleen_](https://github.com/fcambus/spleen) by Frederic Cambus.
-[_Unscii_](http://viznut.fi/unscii/) by Viznut.
+- [_Atari Classic TrueType Fonts_](http://members.bitstream.net/marksim/atarimac/fonts.html) by Mark L. Simonson.
+- [_Atari ST 8x16 System_](https://www.dafont.com/atari-st-8x16-system-font.font) by divVerent.
+- [_C64 TrueType_](https://style64.org/c64-truetype) by Style.
+- [_Cascadia_](https://github.com/microsoft/cascadia-code) by Microsoft.
+- [_IBM 3270_](https://github.com/rbanffy/3270font) by Ricardo Banffy.
+- [_Intel One Mono_](https://github.com/intel/intel-one-mono) by Intel Corp.
+- [_Mona_](https://monafont.sourceforge.net/index-e.html) in the public domain.
+- [_MSX_](http://www.ateijelo.com/blog/2016/09/13/making-an-msx-font) by Andy Teijelo Pérez.
+- [_Multi Platform Fonts_](https://github.com/rewtnull/amigafonts) by TrueSchool Ascii.
+- [_Plex_](https://github.com/IBM/plex) by IBM Corp.
+- [_Spleen_](https://github.com/fcambus/spleen) by Frederic Cambus.
+- [_Unscii_](http://viznut.fi/unscii/) by Viznut.
 
 ---
 
