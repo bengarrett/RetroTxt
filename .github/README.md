@@ -14,7 +14,9 @@ Built using modern service workers that are more efficient and use far less brow
 
 ---
 
-### Install from [the Chrome store](https://chrome.google.com/webstore/detail/retrotxt/gkjkgilckngllkopkogcaiojfajanahn) · [Microsoft addons](https://microsoftedge.microsoft.com/addons/detail/hmgfnpgcofcpkgkadekmjdicaaeopkog) · [Firefox addons for older versions](https://addons.mozilla.org/en-US/firefox/addon/retrotxt)
+### Install from the [Chrome store](https://chrome.google.com/webstore/detail/retrotxt/gkjkgilckngllkopkogcaiojfajanahn) · [Microsoft addons](https://microsoftedge.microsoft.com/addons/detail/hmgfnpgcofcpkgkadekmjdicaaeopkog)
+
+##### For a legacy option, [Firefox addons](https://addons.mozilla.org/en-US/firefox/addon/retrotxt)
 
 ![RetroTxt showcase](../docs/assets/showcase-clean.png)
 
@@ -22,16 +24,16 @@ Built using modern service workers that are more efficient and use far less brow
 
 - Open-source
 - Swappable palettes for different color simulations<br>
-VGA, CGA, Unix xterm, Apple IIgs, Commodore 64, monochrome and switchable iCE Colors
+  VGA, CGA, Unix xterm, Apple IIgs, Commodore 64, monochrome and switchable iCE Colors
 - Customizable font and background colors
 - SAUCE metadata parsing
 - Support for multiple text encodings<br>
-MS-DOS CP-437, Amiga ISO-8859-1, Windows 1252, Japanese Shift-JIS
+  MS-DOS CP-437, Amiga ISO-8859-1, Windows 1252, Japanese Shift-JIS
 - Automatic fixes for block character and line artifacts
 - Hundreds of IBM PC font choices<br>
-VGA, EGA, CGA, MDA, PS/2, and more
+  VGA, EGA, CGA, MDA, PS/2, and more
 - Various Amiga and microcomputer fonts<br>
-From Commodore, Atari, Apple, Tandy, and more
+  From Commodore, Atari, Apple, Tandy, and more
 
 ## [Check out the documentation](https://docs.retrotxt.com)
 
@@ -43,11 +45,11 @@ Support RetroTxt, why not buy me a coffee? ☕ Use [Ko-fi](https://ko-fi.com/cod
 
 Suitable for all compatible browsers, see the links at the top of this page.
 
-### · [Or use the source code](https://docs.retrotxt.com/src/)
+#### [Or use the source code](https://docs.retrotxt.com/src/)
 
 ---
 
-### · [Firefox](https://addons.mozilla.org/en-US/firefox/addon/retrotxt) halted
+#### [Firefox](https://addons.mozilla.org/en-US/firefox/addon/retrotxt) halted
 
 RetroTxt 5 uses Manifest V3 service workers, which Firefox still does not support. Firefox uses event pages instead, so only an older version of RetroTxt is available for it.
 
