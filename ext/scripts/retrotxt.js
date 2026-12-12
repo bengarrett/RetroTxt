@@ -110,7 +110,7 @@ class DOM {
     const port = chrome.runtime.connect({ name: `tabModified` })
     if (this.cssLink !== null) {
       if (this.cssLink.disabled === true) this._constructRawText()
-      if (this.cssLink.disabled === false) this._constructPre()
+      else if (this.cssLink.disabled === false) this._constructPre()
       // end Execute() function, then tell an event listener in eventpage.js
       // that the body of this browser tab is modified
       port.postMessage({ tabModified: false })
@@ -232,10 +232,9 @@ class DOM {
   async _constructPalette() {
     const toggle = document.getElementById(`colorPaletteToggle`),
       palette = new HardwarePalette()
+    if (toggle === null) return
     if (ecma48.colorDepth !== bit4Color)
       return toggle.classList.add(`has-text-weight-normal`)
-    if (toggle === null) return
-    if (ecma48.colorDepth !== bit4Color) return
     toggle.onclick = () => {
       // this cycles through to the next palette
       const css = document.getElementById(`retrotxt-4bit-ice`),
@@ -257,9 +256,9 @@ class DOM {
   async _constructIceColors() {
     const toggle = document.getElementById(`toggleIceColors`)
     if (toggle === null) return
-    const setting =
-      `${Boolean(this.ecma48.iceColors)}` ||
-      `${localStorage.getItem(`ansiUseIceColors`)}`
+    const setting = this.ecma48.iceColors
+      ? `true`
+      : `${localStorage.getItem(`ansiUseIceColors`)}`
 
     // Sep. 2022, BLOCKTRONICS WTF4 MEGAJOINT
     // this tab causes a memory leak due to the blinking characters
@@ -387,7 +386,7 @@ class DOM {
       palette === `` ? `${this.results.colorsAnsiColorPalette}` : palette
     const ansi = new HardwarePalette(),
       i = ansi.filenames.indexOf(name)
-    if (i < -1) return console.error(`Unknown color palette name '${name}'`)
+    if (i < 0) return console.error(`Unknown color palette name '${name}'`)
     ansi.key = `${ansi.palettes[i]}`
     ansi.set()
     const link = document.getElementById(`retrotxt-4bit`),
@@ -499,10 +498,10 @@ class DOM {
             article = this.article.style
           if (`colorsCustomBackground` in result)
             body.backgroundColor = `${result.colorsCustomBackground}`
-          else this.body.removeProperty(`backgroundColor`)
+          else body.removeProperty(`background-color`)
           if (`colorsCustomForeground` in result)
             article.color = `${result.colorsCustomForeground}`
-          else this.article.removeProperty(`color`)
+          else article.removeProperty(`color`)
         },
       )
     }
@@ -573,7 +572,7 @@ class DOM {
     switch (elm.textContent.toLowerCase()) {
       case `off`: {
         if (css !== null) return
-        palette.key = elm.textContent
+        palette.key = palette.saved()
         const saved = palette.set()
         if (saved === false) {
           palette.key = `IBM`
@@ -789,7 +788,7 @@ class DOM {
     if (typeof te === `boolean` && te === false) {
       return ToggleTextEffect(`normal`, this.article)
     }
-    if (typeof te !== `string` || typeof te !== `boolean`)
+    if (typeof te !== `string` && typeof te !== `boolean`)
       this._restoreErr(`textRenderEffect`)
   }
   async _restoreTextPairs() {
@@ -1346,7 +1345,7 @@ class SauceMeta {
         WebBrowser() === Engine.chrome &&
         document.characterSet === `ISO-8859-5`
       )
-        this.configs.codePage = fonts.get(`special`)
+        return (this.configs.codePage = fonts.get(`special`))
       const iso8859_1 = `819`
       if (split[2] === iso8859_1) codePage = fonts.get(`Amiga`)
       else codePage = fonts.get(`DOS`)
@@ -1757,8 +1756,8 @@ class Output {
           return
         }
         old.textContent = text.in
-        elm.in.append(old)
         elm.in.textContent = stored.text
+        elm.in.append(old)
         elm.in.title = `Unable to transcode this text using '${stored.text} ⇉'`
         elm.in.classList.add(`has-text-strike`)
         return
@@ -1779,8 +1778,8 @@ class Output {
           // localStorage has been edited using the browser developer tools.
           const old = document.createElement(`span`)
           old.textContent = text.out
-          elm.out.append(old)
           elm.out.textContent = stored.text
+          elm.out.append(old)
           elm.out.classList.add(`has-text-strike`)
         }
     }
@@ -1851,8 +1850,8 @@ class Information extends Output {
       // append any ecma-48 errors
       const sum = this.ecma48.otherCodesCount + this.ecma48.unknownCount,
         errorTrigger = 10
-      if (sum > errorTrigger) return this.append(this._setErrorBBS())
-      if (sum > 0) return this.append(this._setWarningBBS())
+      if (sum > errorTrigger) this.append(this._setErrorBBS())
+      else if (sum > 0) this.append(this._setWarningBBS())
     }
     div2.append(this._sep(), this._label(`page wrap`), this._setPageWrap())
   }
@@ -2122,8 +2121,9 @@ class Invoke {
     elm.style.backgroundColor = `${color}`
   }
   _addClasses(elm = HTMLElement, values = ``) {
+    if (!values) return
     for (const value of values.split(` `)) {
-      if (value === ``) break
+      if (value === ``) continue
       elm.classList.add(`${value}`)
     }
   }
@@ -2535,7 +2535,6 @@ function Execute(tabId = 0, pageEncode = `unknown`) {
   // reveal the text font in the information header
   chrome.storage.local.get(`settingsInformationHeader`, (result) => {
     dom.ecma48 = ecma48
-    dom.palette = output.palette
     dom.results = result
     if (sauce.version === `00`) {
       const i = parseInt(sauce.configs.iceColors, 10)
